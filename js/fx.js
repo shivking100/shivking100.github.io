@@ -75,13 +75,31 @@
     const final = el.textContent;
     if (reduce) return;
     el.setAttribute('aria-label', final);
+    // Pin each word's width so glyph swaps cannot re-wrap the heading.
+    el.textContent = '';
+    const words = final.split(' ').map((w, i) => {
+      if (i) el.appendChild(document.createTextNode(' '));
+      const sp = document.createElement('span');
+      sp.textContent = w;
+      el.appendChild(sp);
+      return sp;
+    });
+    const widths = words.map((sp) => sp.getBoundingClientRect().width);
+    words.forEach((sp, i) => {
+      sp.style.cssText = `display:inline-block;white-space:nowrap;width:${widths[i]}px`;
+    });
     let frame = 0;
     const total = 28;
     const id = setInterval(() => {
       frame++;
       const keep = Math.floor((frame / total) * final.length);
-      el.textContent = final.split('').map((c, i) =>
-        i < keep || c === ' ' ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
+      let pos = 0;
+      words.forEach((sp, wi) => {
+        const w = final.split(' ')[wi];
+        sp.textContent = w.split('').map((c, i) =>
+          pos + i < keep ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
+        pos += w.length + 1;
+      });
       if (frame >= total) { clearInterval(id); el.textContent = final; }
     }, 40);
   }
