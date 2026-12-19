@@ -29,7 +29,7 @@ a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--glow);animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
 
-.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:70px 0}
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:110px 0 40px}
 .term{font:.95rem var(--mono);color:var(--mut);margin:22px 0 8px}
 .term .p{color:var(--acc-t)}
 .term{position:relative;padding:0 .8em 0 1.4em}
@@ -51,6 +51,8 @@ section{padding:80px 0;position:relative}
 .sh{font:.8rem var(--mono);color:var(--acc-t);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
 h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:28px;letter-spacing:-.01em}
 .about p{color:var(--mut);max-width:720px;font-size:1.05rem}
+.about p.sh{color:var(--acc-t);font-size:.8rem}
+#about{padding-top:24px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
 
@@ -89,7 +91,7 @@ footer{position:relative;z-index:1;text-align:center;padding:30px 0;color:var(--
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,30px);background:var(--card);border:1px solid var(--acc);color:var(--fg);font:.82rem var(--mono);padding:12px 18px;border-radius:10px;opacity:0;transition:.4s;z-index:50;white-space:pre;max-width:92vw;overflow:auto;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (max-width:640px){.hero{padding:36px 0 28px;min-height:0}.ctas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-bottom:6px}.ctas .btn{margin:0;padding:10px 6px;font-size:.74rem;text-align:center}.ctas .btn.p{grid-column:1/-1;font-size:.85rem}.stats{margin-top:24px}
+@media (max-width:640px){.hero{padding:36px 0 28px;min-height:0}.ctas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-bottom:6px}.ctas .btn{margin:0;padding:10px 6px;font-size:.74rem;text-align:center}.ctas .btn.p{grid-column:1/-1;font-size:.85rem}.stats{margin-top:24px;gap:16px}
 .bar nav a{display:none}.pipe{padding-left:26px}.stage::before{left:-33px}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
