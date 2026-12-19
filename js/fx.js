@@ -166,6 +166,28 @@
     onceVisible(trigger, () => h.classList.add('in'), 0.6);
   });
 
+  // 10. Pointer spotlight on cards, pipeline stages and pods
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    $$('.card, .stage, .pod').forEach((c) => c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      c.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }));
+  }
+
+  // 11. Hero pods panel boots Pending -> ContainerCreating -> Running
+  if (!reduce) {
+    $$('.kpanel .ks').forEach(async (s, i) => {
+      s.textContent = 'Pending';
+      s.classList.add('boot');
+      await sleep(900 + i * 260);
+      s.textContent = 'ContainerCreating';
+      await sleep(800);
+      s.textContent = 'Running';
+      s.classList.remove('boot');
+    });
+  }
+
   // 9. Smooth theme cross-fade: add class before the toggle handler runs
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#theme')) return;
