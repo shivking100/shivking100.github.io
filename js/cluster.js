@@ -42,6 +42,11 @@
         if (d < 140) {
           ctx.globalAlpha = (1 - d / 140) * .28;
           ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+          if (!reduce && (i + j) % 6 === 0) {
+            const f = ((t / 1800) + i * .17) % 1;
+            ctx.globalAlpha = .9; ctx.fillStyle = a1;
+            ctx.beginPath(); ctx.arc(nodes[i].x + (nodes[j].x - nodes[i].x) * f, nodes[i].y + (nodes[j].y - nodes[i].y) * f, 1.8, 0, Math.PI * 2); ctx.fill();
+          }
         }
       }
     }

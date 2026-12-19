@@ -91,3 +91,26 @@ footer{position:relative;z-index:1;text-align:center;padding:30px 0;color:var(--
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
 }
+
+/* ---- tech motion (js/fx.js) ---- */
+#deploy-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 12px var(--glow);pointer-events:none}
+.packet{position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:var(--acc2);box-shadow:0 0 14px var(--acc2),0 0 28px var(--glow);animation:travel 5.2s linear infinite;pointer-events:none}
+@keyframes travel{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}
+.st{margin-left:10px;padding:1px 8px;border-radius:999px;font-size:.7rem;border:1px solid var(--bd);transition:color .3s,border-color .3s}
+.st.pending{color:var(--mut)}
+.st.running{color:#ffb454;border-color:#ffb454;animation:pulse 1s infinite}
+.st.passed{color:var(--acc);border-color:var(--acc)}
+.pod header span.boot{color:#ffb454}
+.pod header span.boot::before{animation:blink .6s steps(2) infinite}
+.stream{margin-top:16px;padding:12px 14px;border:1px dashed var(--bd);border-radius:10px;background:var(--bg2);font:.8rem/1.6 var(--mono);min-height:112px}
+.stream .q{color:var(--acc2)}.stream .meta{color:#ffb454;min-height:1.6em}.stream .ans{color:var(--fg)}
+.stream .note{color:var(--mut);font-size:.7rem;margin-top:8px}
+.stream .ans:not(:empty)::after{content:"";display:inline-block;width:.5em;height:1em;background:var(--acc);margin-left:2px;vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+.hd{clip-path:inset(0 100% 0 0)}
+.hd.in{animation:glitch-in .8s steps(14) forwards}
+@keyframes glitch-in{0%{clip-path:inset(0 100% 0 0);transform:translateX(-6px)}40%{transform:translateX(5px);text-shadow:2px 0 var(--acc2),-2px 0 var(--acc)}70%{transform:translateX(-2px)}100%{clip-path:inset(0 0 0 0);transform:none;text-shadow:none}}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s!important}
+@media (prefers-reduced-motion:reduce){.hd{clip-path:none}.packet{display:none}}

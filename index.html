@@ -32,7 +32,7 @@
 <section class="hero" id="top">
   <span class="badge"><i class="dot"></i>status: healthy · open to work</span>
   <p class="term"><span class="p">$</span> <span id="typed"></span><span class="cursor" aria-hidden="true"></span></p>
-  <h1>Hi, I'm <em>Sivnarayan Pal</em>.<br>I ship backend and GenAI services.</h1>
+  <h1>Hi, I'm <em data-scramble>Sivnarayan Pal</em>.<br>I ship backend and GenAI services.</h1>
   <p class="lead">Software Engineer II at HighRadius, Hyderabad. I build Java and Spring Boot services on Kubernetes, and AI tools for the B2B accounts-receivable platform that enterprise finance teams use.</p>
   <div>
     <a class="btn p" href="resume.pdf">Download résumé</a>
@@ -78,6 +78,7 @@
     <article class="card wide reveal"><h3>FreedaGPT</h3>
       <p>Took it from concept to a limited production beta for customers and internal users. RAG keeps each answer grounded in product and customer context.</p>
       <div class="rag" role="img" aria-label="Flow: question, vector search, grounded answer"><span class="n">question</span><span class="a">→</span><span class="n">vector search</span><span class="a">→</span><span class="n">Vertex AI</span><span class="a">→</span><span class="n">grounded answer</span></div>
+      <div class="stream" id="stream"><p class="q"></p><p class="meta"></p><p class="ans"></p><p class="note">// illustrative demo, not real customer data</p></div>
       <div class="chips"><span>Vertex AI</span><span>RAG</span><span>Vector DB</span><span>Java</span><span>Python</span></div></article>
     <article class="card reveal"><h3>Support triage automation</h3><p>Checks each reported issue and opens the ticket with the analysis already attached.</p><div class="chips"><span>GenAI</span><span>Automation</span></div></article>
     <article class="card reveal"><h3>Receivables automation</h3><p>Java, Python and Spring Boot jobs on GCP that replaced manual validation, with JUnit regression coverage.</p><div class="chips"><span>Spring Boot</span><span>GCP</span><span>JUnit</span></div></article>
@@ -117,5 +118,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/cluster.js" defer></script>
 <script src="js/main.js" defer></script>
+<script src="js/fx.js" defer></script>
 </body>
 </html>
