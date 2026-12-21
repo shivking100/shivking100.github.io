@@ -2,20 +2,36 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Theme toggle (persisted as "dark" | "light")
+  const smooth = reduce ? 'auto' : 'smooth';
   const root = document.documentElement;
+
+  // Theme toggle (persisted as "dark" | "light"). Where View Transitions exist, the new
+  // theme is revealed as a circle growing out of the toggle button.
   let saved = null;
   try { saved = localStorage.getItem('theme'); } catch (_) { /* storage blocked */ }
   if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
   const tbtn = $('#theme');
-  const paintBtn = () => { tbtn.textContent = root.dataset.theme === 'light' ? '☾' : '☀'; };
-  paintBtn();
-  tbtn.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (_) { /* storage blocked */ }
-    paintBtn();
+  const applyTheme = (next) => {
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (_) { /* storage blocked */ }
     document.dispatchEvent(new Event('themechange'));
+  };
+  tbtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    if (reduce || typeof document.startViewTransition !== 'function') { applyTheme(next); return; }
+    const r = tbtn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('vt-run');
+    const vt = document.startViewTransition(() => applyTheme(next));
+    vt.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 600, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }, () => { /* transition skipped (e.g. hidden tab): the theme is already applied */ });
+    const done = () => root.classList.remove('vt-run');
+    vt.finished.then(done, done);
   });
 
   // Phone menu: close the popover once a section is chosen
@@ -37,11 +53,14 @@
     setTimeout(tick, 500);
   }
 
-  // Scroll reveals
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { threshold: .12 });
-  $$('.reveal').forEach((el) => io.observe(el));
+  // Scroll reveals: CSS scroll-driven animations where supported, IntersectionObserver otherwise
+  if (!reduce && CSS.supports('animation-timeline: view()')) root.classList.add('sd');
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .12 });
+    $$('.reveal').forEach((el) => io.observe(el));
+  }
 
   // Experience: workflow jobs form an exclusive disclosure group.
   // Row layout (wide screens) always keeps one log open; the stacked layout can collapse all.
@@ -70,6 +89,18 @@
       nodes[j].focus();
     });
     show(nodes[nodes.length - 1]); // current role open by default
+    // Other scripts (palette, terminal, skill filter) open a job with: run:open { id }
+    document.addEventListener('run:open', (e) => {
+      const n = nodes.find((x) => x.id === e.detail?.id);
+      if (!n) return;
+      show(n);
+      n.scrollIntoView({ behavior: smooth, block: 'center' });
+      n.focus({ preventScroll: true });
+      n.classList.remove('flash');
+      void n.offsetWidth; // restart the highlight animation
+      n.classList.add('flash');
+      setTimeout(() => n.classList.remove('flash'), 1400);
+    });
   }
 
   // Live duration for the current role ("since 2026-01" -> "1y"), LinkedIn-style inclusive months
@@ -95,22 +126,14 @@
     });
   }
 
-  // FreedaGPT RAG flow animation
-  const flow = $$('.rag .n');
-  if (flow.length) {
-    let k = 0;
-    const step = () => { flow.forEach((n, i) => n.classList.toggle('hot', i === k)); k = (k + 1) % flow.length; };
-    step();
-    if (!reduce) setInterval(step, 1100);
-  }
-
-  // Toast + shortcuts
+  // Toast (also used by other scripts via the site:toast event) + keyboard shortcuts
   const toast = $('#toast');
   let tt;
   const say = (msg) => {
     toast.textContent = msg; toast.classList.add('show');
     clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 4200);
   };
+  document.addEventListener('site:toast', (e) => { if (e.detail) say(String(e.detail)); });
   let buf = '';
   addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;

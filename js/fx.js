@@ -1,5 +1,5 @@
-// Tech-themed motion: deploy progress bar, workflow-run replay, pod boot,
-// text scramble, streamed RAG answer, count-up stats, magnetic buttons, heading glitch.
+// Tech-themed motion: deploy progress bar, workflow-run replay (also on demand), pod boot,
+// text scramble, count-up stats, magnetic buttons, heading glitch.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,29 +19,45 @@
   bar.id = 'deploy-bar';
   bar.setAttribute('aria-hidden', 'true');
   document.body.prepend(bar);
-  const paintBar = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-  };
-  addEventListener('scroll', paintBar, { passive: true });
-  addEventListener('resize', paintBar);
-  paintBar();
+  if (!document.documentElement.classList.contains('sd')) {
+    const paintBar = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+    };
+    addEventListener('scroll', paintBar, { passive: true });
+    addEventListener('resize', paintBar);
+    paintBar();
+  }
 
-  // 2. Workflow run: when it first scrolls into view, replay the jobs
-  //    queued -> running -> passed; the current job keeps running.
+  // 2. Workflow run: replay the jobs queued -> running -> passed when the run first scrolls
+  //    into view, and again on demand (Re-run button, palette, terminal via run:replay).
   const run = $('#run');
-  if (run && !reduce && run.getBoundingClientRect().top > innerHeight) {
+  if (run) {
     const jobs = $$('.job', run);
     const finals = jobs.map((j) => j.dataset.status);
-    jobs.forEach((j) => { j.dataset.status = 'queued'; });
-    onceVisible(run, async () => {
+    const rerun = $('#rerun');
+    let busy = false;
+    const replay = async () => {
+      if (busy) return;
+      busy = true;
+      rerun?.setAttribute('aria-disabled', 'true');
+      jobs.forEach((j) => { j.dataset.status = 'queued'; });
+      await sleep(reduce ? 0 : 250);
       for (let i = 0; i < jobs.length; i++) {
         jobs[i].dataset.status = 'running';
         if (finals[i] === 'running') break;
-        await sleep(380);
+        await sleep(reduce ? 120 : 380);
         jobs[i].dataset.status = finals[i];
       }
-    }, 0.3);
+      rerun?.removeAttribute('aria-disabled');
+      busy = false;
+    };
+    if (!reduce && run.getBoundingClientRect().top > innerHeight) {
+      jobs.forEach((j) => { j.dataset.status = 'queued'; });
+      onceVisible(run, replay, 0.3);
+    }
+    rerun?.addEventListener('click', replay);
+    document.addEventListener('run:replay', replay);
   }
 
   // 3. Pods boot: Pending -> ContainerCreating -> Running, staggered
@@ -95,31 +111,6 @@
   }
   $$('[data-scramble]').forEach((el) => setTimeout(() => scramble(el), 350));
 
-  // 5. Streamed RAG answer under the FreedaGPT flow (illustrative demo text)
-  const stream = $('#stream');
-  if (stream) {
-    const q = 'Q  How do I handle a short-paid invoice?';
-    const a = 'A  Match the remittance to the open invoice, flag the shortfall as a deduction, and route it for review.';
-    const write = async (el, text, delay) => {
-      for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await sleep(delay); }
-    };
-    const qEl = $('.q', stream), aEl = $('.ans', stream), meta = $('.meta', stream);
-    if (reduce) { qEl.textContent = q; aEl.textContent = a; meta.textContent = '↳ answer grounded in retrieved sources'; }
-    else {
-      onceVisible(stream, async () => {
-        for (;;) {
-          qEl.textContent = ''; aEl.textContent = ''; meta.textContent = '';
-          await write(qEl, q, 22);
-          meta.textContent = '↳ searching vector store…';
-          await sleep(900);
-          meta.textContent = '↳ retrieved top matches · generating';
-          await write(aEl, a, 18);
-          await sleep(4500);
-        }
-      });
-    }
-  }
-
   // 6. Count-up numbers in the hero stats
   $$('.stats b').forEach((b) => {
     const m = b.textContent.match(/^(\D*)(\d+)(.*)$/);
@@ -165,21 +156,8 @@
     }));
   }
 
-  // 11. Hero pods panel boots Pending -> ContainerCreating -> Running
-  if (!reduce) {
-    $$('.kpanel .ks').forEach(async (s, i) => {
-      s.textContent = 'Pending';
-      s.classList.add('boot');
-      await sleep(900 + i * 260);
-      s.textContent = 'ContainerCreating';
-      await sleep(800);
-      s.textContent = 'Running';
-      s.classList.remove('boot');
-    });
-  }
-
-  // 9. Smooth theme cross-fade: add class before the toggle handler runs
-  document.addEventListener('click', (e) => {
+  // 9. Smooth theme cross-fade where the View Transitions reveal (main.js) is not used
+  if (typeof document.startViewTransition !== 'function' || reduce) document.addEventListener('click', (e) => {
     if (!e.target.closest('#theme')) return;
     document.documentElement.classList.add('theming');
     setTimeout(() => document.documentElement.classList.remove('theming'), 500);
