@@ -25,10 +25,13 @@
 
 <header class="bar"><div class="wrap">
   <a class="logo" href="#top">sp<b>@</b>cluster</a>
-  <nav aria-label="Sections">
-    <a href="#about">about</a><a href="#pipeline">pipeline</a><a href="#projects">projects</a><a href="#pods">skills</a><a href="#contact">contact</a>
-    <button class="tbtn" id="theme" type="button" aria-label="Toggle light or dark theme"></button>
+  <nav class="nav" id="nav" aria-label="Sections" popover>
+    <a href="#about">about</a><a href="#pipeline">experience</a><a href="#projects">projects</a><a href="#pods">skills</a><a href="#contact">contact</a>
   </nav>
+  <div class="bar-actions">
+    <button class="tbtn" id="theme" type="button" aria-label="Toggle light or dark theme"></button>
+    <button class="tbtn menu-btn" type="button" popovertarget="nav" aria-label="Sections menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
 </div></header>
 
 <main id="main">
@@ -67,53 +70,206 @@
   <p>I work on HighRadius's accounts-receivable platform. Right now I integrate acquired products into it: I learn each acquired stack, release its services on Kubernetes, and build internal AI tools that help engineers and support teams get up to speed. Before that, I took FreedaGPT from concept to a limited production beta, and replaced manual validation work with Java, Python and Spring Boot jobs on Google Cloud.</p>
 </section>
 
-<section id="pipeline">
+<section id="pipeline" aria-labelledby="exp-h">
   <p class="sh">// experience</p>
-  <h2>The pipeline</h2>
-  <div class="pipe">
-    <i class="fill"></i>
-    <article class="stage reveal"><p class="k">stage 01 · commit</p><h3>Android Developer — IoT Lab, KIIT</h3><p class="m">Jun 2021 – Jul 2023 · Bhubaneswar</p>
-      <ul><li>Delivered Android apps for the lab, including MeeSeek, a Bluetooth chat app.</li><li>Contributed to an open-source Android component library.</li></ul></article>
-    <article class="stage reveal"><p class="k">stage 02 · build</p><h3>Intern — HighRadius</h3><p class="m">Jan 2022 – Jun 2023 · Bhubaneswar / Hyderabad</p>
-      <ul><li>Built a React and Java receivables app, plus an ML model that predicts invoice clear dates.</li><li>Built customer-credit UI screens and a config migration tool.</li><li>Cut consulting implementation time by about 25% through data cleanup and sync.</li></ul></article>
-    <article class="stage reveal"><p class="k">stage 03 · test</p><h3>Associate Software Engineer — HighRadius</h3><p class="m">Jul 2023 – Dec 2024 · Hyderabad</p>
-      <ul><li>Replaced manual validation for deductions, credit, cash application, e-invoicing and collections with Java, Python and Spring Boot jobs on GCP.</li><li>Added Apps Script reports and JUnit regression tests.</li><li>Took FreedaGPT to a limited production beta with RAG on Vertex AI, and automated support triage.</li></ul></article>
-    <article class="stage reveal"><p class="k">stage 04 · release</p><h3>Software Engineer I — HighRadius</h3><p class="m">Jan 2025 – Dec 2025 · Hyderabad</p>
-      <ul><li>Founding engineer on the post-acquisition integration; delivered roadmap items for the US team.</li><li>Trained engineers on the acquired architecture so delivery continued through the merge.</li></ul></article>
-    <article class="stage reveal"><p class="k">stage 05 · deploy</p><h3>Software Engineer II — HighRadius</h3><p class="m">Jan 2026 – Present · Hyderabad</p>
-      <ul><li>Design and release services on Kubernetes: GitHub Actions builds, Argo CD delivery, JFrog artifacts.</li><li>Build internal AI tools that shorten ramp-up on newly acquired codebases.</li><li>Train interns and engineers through documentation, pairing and hands-on sessions.</li></ul></article>
+  <h2 id="exp-h">The pipeline</h2>
+  <div class="run reveal" id="run">
+    <div class="run-head">
+      <span class="run-state"><i class="spin" aria-hidden="true"></i>In progress</span>
+      <p class="run-title"><b>career.yml</b> · on push to <code>main</code></p>
+      <p class="run-meta">5 jobs · 4 passed · 1 running · since Jun 2021</p>
+    </div>
+    <div class="jobs">
+      <div class="job" data-status="success">
+        <button class="node" type="button" id="job-1" aria-expanded="true" aria-controls="log-1">
+          <span class="st-ico" aria-hidden="true"></span><span class="node-k">commit</span>
+          <span class="node-t">Android Developer</span>
+          <span class="node-m">IoT Lab, KIIT · 2y 2m</span>
+          <span class="sr">, passed</span>
+        </button>
+        <div class="log" id="log-1">
+          <div class="log-head"><h3>Android Developer — IoT Lab, KIIT</h3><p>Jun 2021 – Jul 2023 · Bhubaneswar</p></div>
+          <ol class="steps" role="list">
+            <li>Delivered Android apps for the lab, including MeeSeek, a Bluetooth chat app.</li>
+            <li>Contributed to an open-source Android component library.</li>
+          </ol>
+          <p class="uses"><span>uses:</span> Android · Java · Bluetooth · Firebase · Room · Retrofit</p>
+        </div>
+      </div>
+      <div class="job" data-status="success">
+        <button class="node" type="button" id="job-2" aria-expanded="true" aria-controls="log-2">
+          <span class="st-ico" aria-hidden="true"></span><span class="node-k">build</span>
+          <span class="node-t">Intern</span>
+          <span class="node-m">HighRadius · 1y 6m</span>
+          <span class="sr">, passed</span>
+        </button>
+        <div class="log" id="log-2">
+          <div class="log-head"><h3>Intern — HighRadius</h3><p>Jan 2022 – Jun 2023 · Bhubaneswar / Hyderabad</p></div>
+          <ol class="steps" role="list">
+            <li>Built a React and Java receivables app, plus an ML model that predicts invoice clear dates.</li>
+            <li>Built customer-credit UI screens and a config migration tool.</li>
+            <li>Cut consulting implementation time by about 25% through data cleanup and sync.</li>
+          </ol>
+          <p class="uses"><span>uses:</span> Java · React · machine learning</p>
+        </div>
+      </div>
+      <div class="job" data-status="success">
+        <button class="node" type="button" id="job-3" aria-expanded="true" aria-controls="log-3">
+          <span class="st-ico" aria-hidden="true"></span><span class="node-k">test</span>
+          <span class="node-t">Associate Software Engineer</span>
+          <span class="node-m">HighRadius · 1y 6m</span>
+          <span class="sr">, passed</span>
+        </button>
+        <div class="log" id="log-3">
+          <div class="log-head"><h3>Associate Software Engineer — HighRadius</h3><p>Jul 2023 – Dec 2024 · Hyderabad</p></div>
+          <ol class="steps" role="list">
+            <li>Replaced manual validation for deductions, credit, cash application, e-invoicing and collections with Java, Python and Spring Boot jobs on GCP.</li>
+            <li>Added Apps Script reports and JUnit regression tests.</li>
+            <li>Took FreedaGPT to a limited production beta with RAG on Vertex AI, and automated support triage.</li>
+          </ol>
+          <p class="uses"><span>uses:</span> Java · Python · Spring Boot · GCP · Vertex AI · RAG · JUnit · Apps Script</p>
+        </div>
+      </div>
+      <div class="job" data-status="success">
+        <button class="node" type="button" id="job-4" aria-expanded="true" aria-controls="log-4">
+          <span class="st-ico" aria-hidden="true"></span><span class="node-k">release</span>
+          <span class="node-t">Software Engineer I</span>
+          <span class="node-m">HighRadius · 1y</span>
+          <span class="sr">, passed</span>
+        </button>
+        <div class="log" id="log-4">
+          <div class="log-head"><h3>Software Engineer I — HighRadius</h3><p>Jan 2025 – Dec 2025 · Hyderabad</p></div>
+          <ol class="steps" role="list">
+            <li>Founding engineer on the post-acquisition integration; delivered roadmap items for the US team.</li>
+            <li>Trained engineers on the acquired architecture so delivery continued through the merge.</li>
+          </ol>
+          <p class="uses"><span>uses:</span> Java · Spring Boot · Python · GCP</p>
+        </div>
+      </div>
+      <div class="job" data-status="running">
+        <button class="node" type="button" id="job-5" aria-expanded="true" aria-controls="log-5">
+          <span class="st-ico" aria-hidden="true"></span><span class="node-k">deploy</span>
+          <span class="node-t">Software Engineer II</span>
+          <span class="node-m">HighRadius · <span data-since="2026-01">since Jan 2026</span></span>
+          <span class="sr">, in progress</span>
+        </button>
+        <div class="log" id="log-5">
+          <div class="log-head"><h3>Software Engineer II — HighRadius</h3><p>Jan 2026 – Present · Hyderabad</p></div>
+          <ol class="steps" role="list">
+            <li>Design and release services on Kubernetes: GitHub Actions builds, Argo CD delivery, JFrog artifacts.</li>
+            <li>Build internal AI tools that shorten ramp-up on newly acquired codebases.</li>
+            <li>Train interns and engineers through documentation, pairing and hands-on sessions.</li>
+          </ol>
+          <p class="uses"><span>uses:</span> Java · Spring Boot · Python · Kubernetes · Argo CD · GitHub Actions · JFrog · GCP · Vertex AI</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="cq" aria-labelledby="proj-h">
   <p class="sh">// projects</p>
-  <h2>Things I've shipped</h2>
-  <div class="grid">
-    <article class="card wide reveal"><h3>FreedaGPT</h3>
+  <h2 id="proj-h">Things I've shipped</h2>
+  <div class="bento">
+    <article class="card tile t-hero reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M10 3.5 11.6 8a2 2 0 0 0 1.3 1.3l4.6 1.7-4.6 1.6a2 2 0 0 0-1.3 1.3L10 18.5l-1.6-4.6a2 2 0 0 0-1.3-1.3L2.5 11l4.6-1.7A2 2 0 0 0 8.4 8z"/><path d="M18 3v4M16 5h4M19 15.5v3.5M17.25 17.25h3.5"/></svg></span><span class="tile-k">HighRadius · GenAI</span></div>
+      <h3>FreedaGPT</h3>
+      <p class="tile-out">concept → limited production beta</p>
       <p>Took it from concept to a limited production beta for customers and internal users. RAG keeps each answer grounded in product and customer context.</p>
-      <div class="rag" role="img" aria-label="Flow: question, vector search, grounded answer"><span class="n">question</span><span class="a">→</span><span class="n">vector search</span><span class="a">→</span><span class="n">Vertex AI</span><span class="a">→</span><span class="n">grounded answer</span></div>
+      <div class="rag" role="img" aria-label="Flow: question, vector search, Vertex AI, grounded answer"><span class="n">question</span><span class="a">→</span><span class="n">vector search</span><span class="a">→</span><span class="n">Vertex AI</span><span class="a">→</span><span class="n">grounded answer</span></div>
       <div class="stream" id="stream"><p class="q"></p><p class="meta"></p><p class="ans"></p><p class="note">// illustrative demo, not real customer data</p></div>
-      <div class="chips"><span>Vertex AI</span><span>RAG</span><span>Vector DB</span><span>Java</span><span>Python</span></div></article>
-    <article class="card reveal"><h3>Support triage automation</h3><p>Checks each reported issue and opens the ticket with the analysis already attached.</p><div class="chips"><span>GenAI</span><span>Automation</span></div></article>
-    <article class="card reveal"><h3>Receivables automation</h3><p>Java, Python and Spring Boot jobs on GCP that replaced manual validation, with JUnit regression coverage.</p><div class="chips"><span>Spring Boot</span><span>GCP</span><span>JUnit</span></div></article>
-    <article class="card reveal"><h3>Invoice clear-date prediction</h3><p>An ML model trained on past invoice and payment data, shown live on a React and Java dashboard.</p><div class="chips"><span>ML</span><span>React</span><span>Java</span></div></article>
-    <article class="card reveal"><h3>MedLyf</h3><p>Android app for doctor availability, appointments and patient–doctor chat, with Google sign-in and realtime data.</p><div class="chips"><span>Android</span><span>Firebase</span></div></article>
-    <article class="card reveal"><h3>InterVin</h3><p>Interview-prep app with a local question bank, progress tracking and bookmarks.</p><div class="chips"><span>Android</span><span>Room</span></div></article>
+      <ul class="chips" role="list"><li>Vertex AI</li><li>RAG</li><li>Vector DB</li><li>Java</li><li>Python</li></ul>
+    </article>
+    <article class="card tile reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="tile-k">HighRadius · GenAI</span></div>
+      <h3>Support triage automation</h3>
+      <p class="tile-out">tickets open with the analysis attached</p>
+      <p>Checks each reported issue and opens the ticket with the analysis already attached.</p>
+      <ul class="chips" role="list"><li>GenAI</li><li>Automation</li></ul>
+    </article>
+    <article class="card tile reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4.5a3 3 0 0 1 3 3V14"/><path d="m15.5 12 2 2 2-2"/></svg></span><span class="tile-k">HighRadius · backend</span></div>
+      <h3>Receivables automation</h3>
+      <p class="tile-out">manual validation → scheduled jobs</p>
+      <p>Java, Python and Spring Boot jobs on GCP that replaced manual validation, with JUnit regression coverage.</p>
+      <ul class="chips" role="list"><li>Spring Boot</li><li>GCP</li><li>JUnit</li></ul>
+    </article>
+    <article class="card tile t-span reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/><path d="M15 7.5h4v4"/></svg></span><span class="tile-k">HighRadius · internship · ML</span></div>
+      <h3>Invoice clear-date prediction</h3>
+      <p class="tile-out">predicts when invoices clear</p>
+      <p>An ML model trained on past invoice and payment data, shown live on a React and Java dashboard.</p>
+      <ul class="chips" role="list"><li>ML</li><li>React</li><li>Java</li></ul>
+    </article>
+    <article class="card tile t-pair reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/><path d="M7.5 12h2.2l1.3-2.2 2 4 1.3-1.8h2.2"/></svg></span><span class="tile-k">Android project</span></div>
+      <h3>MedLyf</h3>
+      <p class="tile-out">appointments + patient–doctor chat</p>
+      <p>Android app for doctor availability, appointments and patient–doctor chat, with Google sign-in and realtime data.</p>
+      <ul class="chips" role="list"><li>Android</li><li>Firebase</li></ul>
+    </article>
+    <article class="card tile t-pair reveal">
+      <div class="tile-top"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12.5h5"/></svg></span><span class="tile-k">Android project</span></div>
+      <h3>InterVin</h3>
+      <p class="tile-out">question bank, progress, bookmarks</p>
+      <p>Interview-prep app with a local question bank, progress tracking and bookmarks.</p>
+      <ul class="chips" role="list"><li>Android</li><li>Room</li></ul>
+    </article>
   </div>
 </section>
 
-<section id="pods">
+<section id="pods" class="cq" aria-labelledby="skills-h">
   <p class="sh">// skills</p>
-  <h2>Running pods</h2>
+  <h2 id="skills-h">Running pods</h2>
   <div class="pods">
-    <div class="pod reveal"><header><span>languages</span><span>Running</span></header><p>Java, Python, JavaScript, SQL, C++</p></div>
-    <div class="pod reveal"><header><span>backend</span><span>Running</span></header><p>Spring Boot, Spring MVC, Hibernate, JDBC, REST APIs, Servlets</p></div>
-    <div class="pod reveal"><header><span>platform</span><span>Running</span></header><p>Kubernetes, Argo CD, GitHub Actions, JFrog, Git</p></div>
-    <div class="pod reveal"><header><span>data &amp; cloud</span><span>Running</span></header><p>GCP, Vertex AI, RAG, vector search, MySQL, Firebase</p></div>
-    <div class="pod reveal"><header><span>frontend &amp; mobile</span><span>Running</span></header><p>React.js, Ext JS, HTML, CSS, Android (Java/Kotlin), Room, Retrofit</p></div>
-    <div class="pod reveal"><header><span>practices</span><span>Running</span></header><p>JUnit, Google Apps Script, B2B accounts receivable domain</p></div>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><div><h3>languages</h3><p class="pod-meta">ready 5/5 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>Java</li><li>Python</li><li>JavaScript</li><li>SQL</li><li>C++</li></ul>
+    </article>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></svg></span><div><h3>backend</h3><p class="pod-meta">ready 6/6 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>Spring Boot</li><li>Spring MVC</li><li>Hibernate</li><li>JDBC</li><li>REST APIs</li><li>Servlets</li></ul>
+    </article>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6v3.4M12 14.6V18M6.8 9l2.9 1.7M14.3 13.3l2.9 1.7M6.8 15l2.9-1.7M14.3 10.7 17.2 9"/></svg></span><div><h3>platform</h3><p class="pod-meta">ready 5/5 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>Kubernetes</li><li>Argo CD</li><li>GitHub Actions</li><li>JFrog</li><li>Git</li></ul>
+    </article>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6.6 9.2 4.5 4.5 0 0 0 7.5 18z"/></svg></span><div><h3>data &amp; cloud</h3><p class="pod-meta">ready 6/6 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>GCP</li><li>Vertex AI</li><li>RAG</li><li>Vector search</li><li>MySQL</li><li>Firebase</li></ul>
+    </article>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><h3>frontend &amp; mobile</h3><p class="pod-meta">ready 7/7 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>React.js</li><li>Ext JS</li><li>HTML</li><li>CSS</li><li>Android (Java/Kotlin)</li><li>Room</li><li>Retrofit</li></ul>
+    </article>
+    <article class="pod reveal">
+      <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>practices</h3><p class="pod-meta">ready 3/3 · <span class="pod-st">Running</span></p></div></header>
+      <ul class="tags" role="list"><li>JUnit</li><li>Google Apps Script</li><li>B2B accounts receivable domain</li></ul>
+    </article>
   </div>
-  <p class="about reveal" style="margin-top:34px"><span class="sh">// education &amp; certifications</span><br>B.Tech, Computer Science &amp; Engineering, KIIT University (2023), CGPA 8.6/10. IBM Business Automation Workflow v20 and IBM Datacap Application Development (LearnQuest, 2024). HackerRank Problem Solving, Basic and Intermediate (2021).</p>
+
+  <p class="sh sub">// education &amp; certifications</p>
+  <div class="creds">
+    <article class="cred reveal">
+      <span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m2.5 9.5 9.5-5 9.5 5-9.5 5z"/><path d="M6.5 11.6V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.4"/><path d="M21.5 9.5V15"/></svg></span>
+      <div>
+        <p class="cred-k">education</p>
+        <h3>B.Tech, Computer Science &amp; Engineering</h3>
+        <p class="cred-m">KIIT University · 2023 · CGPA 8.6/10</p>
+      </div>
+    </article>
+    <article class="cred reveal">
+      <span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.7 13.4-1.2 7.1 4.5-2.4 4.5 2.4-1.2-7.1"/></svg></span>
+      <div>
+        <p class="cred-k">certifications</p>
+        <ul class="cred-list" role="list">
+          <li><b>IBM Business Automation Workflow v20</b><span>LearnQuest · 2024</span></li>
+          <li><b>IBM Datacap Application Development</b><span>LearnQuest · 2024</span></li>
+          <li><b>HackerRank Problem Solving, Basic and Intermediate</b><span>HackerRank · 2021</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
 </section>
 
 <section id="contact" class="contact reveal">

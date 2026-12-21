@@ -1,4 +1,4 @@
-// Tech-themed motion: deploy progress bar, pipeline packets and stage status, pod boot,
+// Tech-themed motion: deploy progress bar, workflow-run replay, pod boot,
 // text scramble, streamed RAG answer, count-up stats, magnetic buttons, heading glitch.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,36 +27,26 @@
   addEventListener('resize', paintBar);
   paintBar();
 
-  // 2. Pipeline: moving packets and per-stage status (pending -> running -> passed)
-  const pipe = $('.pipe');
-  if (pipe && !reduce) {
-    for (let i = 0; i < 2; i++) {
-      const p = document.createElement('i');
-      p.className = 'packet';
-      p.style.animationDelay = `${i * -2.6}s`;
-      pipe.appendChild(p);
-    }
+  // 2. Workflow run: when it first scrolls into view, replay the jobs
+  //    queued -> running -> passed; the current job keeps running.
+  const run = $('#run');
+  if (run && !reduce && run.getBoundingClientRect().top > innerHeight) {
+    const jobs = $$('.job', run);
+    const finals = jobs.map((j) => j.dataset.status);
+    jobs.forEach((j) => { j.dataset.status = 'queued'; });
+    onceVisible(run, async () => {
+      for (let i = 0; i < jobs.length; i++) {
+        jobs[i].dataset.status = 'running';
+        if (finals[i] === 'running') break;
+        await sleep(380);
+        jobs[i].dataset.status = finals[i];
+      }
+    }, 0.3);
   }
-  $$('.stage').forEach((stage) => {
-    const k = $('.k', stage);
-    const st = document.createElement('span');
-    st.className = 'st pending';
-    st.textContent = '○ pending';
-    k.appendChild(st);
-    let done = false;
-    new MutationObserver(async () => {
-      if (!stage.classList.contains('on') || done) return;
-      done = true;
-      if (reduce) { st.className = 'st passed'; st.textContent = '✓ passed'; return; }
-      st.className = 'st running'; st.textContent = '◌ running';
-      await sleep(900);
-      st.className = 'st passed'; st.textContent = '✓ passed';
-    }).observe(stage, { attributes: true, attributeFilter: ['class'] });
-  });
 
   // 3. Pods boot: Pending -> ContainerCreating -> Running, staggered
   $$('.pod').forEach((pod, i) => {
-    const s = $('header span:last-child', pod);
+    const s = $('.pod-st', pod);
     if (!s || reduce) return;
     s.textContent = 'Pending';
     s.classList.add('boot');
@@ -166,9 +156,9 @@
     onceVisible(trigger, () => h.classList.add('in'), 0.6);
   });
 
-  // 10. Pointer spotlight on cards, pipeline stages and pods
+  // 10. Pointer spotlight on project tiles, pods and credential cards
   if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.card, .stage, .pod').forEach((c) => c.addEventListener('pointermove', (e) => {
+    $$('.card, .pod, .cred').forEach((c) => c.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect();
       c.style.setProperty('--mx', `${e.clientX - r.left}px`);
       c.style.setProperty('--my', `${e.clientY - r.top}px`);

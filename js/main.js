@@ -18,6 +18,15 @@
     document.dispatchEvent(new Event('themechange'));
   });
 
+  // Phone menu: close the popover once a section is chosen
+  const nav = $('#nav');
+  const canPopover = nav && typeof nav.hidePopover === 'function' && CSS.supports('selector(:popover-open)');
+  if (canPopover) {
+    nav.addEventListener('click', (e) => {
+      if (e.target.closest('a') && nav.matches(':popover-open')) nav.hidePopover();
+    });
+  }
+
   // Typing line in the hero terminal
   const typed = $('#typed');
   const cmd = 'kubectl rollout status deploy/sivnarayan';
@@ -34,16 +43,45 @@
   }), { threshold: .12 });
   $$('.reveal').forEach((el) => io.observe(el));
 
-  // Pipeline: light up stages and grow the track as you scroll
-  const pipe = $('.pipe'), fill = $('.pipe .fill'), stages = $$('.stage');
-  function pipeScroll() {
-    const r = pipe.getBoundingClientRect(), mid = innerHeight * .6;
-    fill.style.height = Math.max(0, Math.min(r.height - 12, mid - r.top)) + 'px';
-    stages.forEach((s) => s.classList.toggle('on', s.getBoundingClientRect().top < mid));
+  // Experience: workflow jobs form an exclusive disclosure group.
+  // Row layout (wide screens) always keeps one log open; the stacked layout can collapse all.
+  const jobs = $('.jobs');
+  if (jobs) {
+    const nodes = $$('.node', jobs);
+    const logOf = (n) => document.getElementById(n.getAttribute('aria-controls'));
+    const isRow = () => getComputedStyle(jobs).gridTemplateColumns.trim().split(/\s+/).length > 1;
+    const show = (node) => nodes.forEach((n) => {
+      const on = n === node;
+      n.setAttribute('aria-expanded', String(on));
+      logOf(n).hidden = !on;
+    });
+    nodes.forEach((n) => n.addEventListener('click', () => {
+      if (n.getAttribute('aria-expanded') !== 'true') { show(n); return; }
+      if (isRow()) return;
+      n.setAttribute('aria-expanded', 'false');
+      logOf(n).hidden = true;
+    }));
+    jobs.addEventListener('keydown', (e) => {
+      const i = nodes.indexOf(document.activeElement);
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (i < 0 || (!step && e.key !== 'Home' && e.key !== 'End')) return;
+      e.preventDefault();
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? nodes.length - 1 : (i + step + nodes.length) % nodes.length;
+      nodes[j].focus();
+    });
+    show(nodes[nodes.length - 1]); // current role open by default
   }
-  addEventListener('scroll', pipeScroll, { passive: true });
-  addEventListener('resize', pipeScroll);
-  pipeScroll();
+
+  // Live duration for the current role ("since 2026-01" -> "1y"), LinkedIn-style inclusive months
+  $$('[data-since]').forEach((el) => {
+    const [y, m] = el.dataset.since.split('-').map(Number);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return;
+    const now = new Date();
+    const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) + 1;
+    if (months < 1) return;
+    const yy = Math.floor(months / 12), mm = months % 12;
+    el.textContent = [yy ? `${yy}y` : '', mm ? `${mm}m` : ''].filter(Boolean).join(' ');
+  });
 
   // Card tilt toward the pointer
   if (!reduce && matchMedia('(hover: hover)').matches) {
@@ -51,7 +89,7 @@
       c.addEventListener('pointermove', (e) => {
         const r = c.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        c.style.transform = `perspective(700px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`;
+        c.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
       });
       c.addEventListener('pointerleave', () => { c.style.transform = ''; });
     });
@@ -75,7 +113,7 @@
   };
   let buf = '';
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === 'r' || e.key === 'R') {
       const a = document.createElement('a');
       a.href = 'resume.pdf'; a.download = 'Sivnarayan_Pal_Resume.pdf'; a.click();
