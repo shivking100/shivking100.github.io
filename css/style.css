@@ -234,7 +234,7 @@ h2{margin-bottom:28px;font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.01em}
 .pod-st.boot{color:var(--warn)}
 .pod-st.boot::before{animation:blink .6s steps(2) infinite}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
-.tags li{padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg2);font-size:.88rem;line-height:1.4}
+.tags li{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg2);font-size:.88rem;line-height:1.4}
 .sh.sub{margin-top:44px;margin-bottom:16px}
 .creds{display:grid;gap:var(--s4)}
 @container (min-width:760px){.creds{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
