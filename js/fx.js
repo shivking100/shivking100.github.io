@@ -1,5 +1,5 @@
 // Tech-themed motion: deploy progress bar, workflow-run replay (also on demand), pod boot,
-// text scramble, count-up stats, magnetic buttons, heading glitch.
+// text scramble, count-up stats, magnetic buttons, heading glitch, portrait, progress ring.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -116,7 +116,8 @@
     const m = b.textContent.match(/^(\D*)(\d+)(.*)$/);
     if (!m || reduce) return;
     const [, pre, num, post] = m, target = +num;
-    b.textContent = `${pre}0${post}`;
+    // Zero it only after every deferred script has run: js/console.js indexes this text.
+    document.addEventListener('DOMContentLoaded', () => { b.textContent = `${pre}0${post}`; }, { once: true });
     onceVisible(b, () => {
       const t0 = performance.now();
       const tick = (t) => {
@@ -154,6 +155,50 @@
       c.style.setProperty('--mx', `${e.clientX - r.left}px`);
       c.style.setProperty('--my', `${e.clientY - r.top}px`);
     }));
+  }
+
+  // 11. Portrait: scan once when first seen; tilt and glare follow the pointer
+  const me = $('#me');
+  if (me && !reduce) {
+    onceVisible(me, () => me.classList.add('scan'), 0.6);
+    if (matchMedia('(hover: hover)').matches) {
+      me.addEventListener('pointermove', (e) => {
+        const r = me.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        me.style.setProperty('--ry', `${((x / r.width) - .5) * 16}deg`);
+        me.style.setProperty('--rx', `${(.5 - (y / r.height)) * 16}deg`);
+        me.style.setProperty('--mx', `${x}px`);
+        me.style.setProperty('--my', `${y}px`);
+      });
+      me.addEventListener('pointerleave', () => ['--rx', '--ry'].forEach((p) => me.style.removeProperty(p)));
+    }
+  }
+
+  // 12. Scroll progress ring that doubles as a back-to-top button
+  const hero = $('#top');
+  if (hero) {
+    const top = document.createElement('button');
+    top.id = 'totop';
+    top.type = 'button';
+    top.setAttribute('aria-label', 'Back to top');
+    top.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="r" cx="24" cy="24" r="21" pathLength="1"/><path d="m18 26 6-6 6 6"/></svg>';
+    document.body.append(top);
+    new IntersectionObserver(([e]) => top.classList.toggle('on', !e.isIntersecting)).observe(hero);
+    top.addEventListener('click', () => {
+      scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      const h = $('h1', hero); // the button is about to hide, so hand focus to the page heading
+      if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    });
+    if (!document.documentElement.classList.contains('sd')) {
+      const ring = $('.r', top);
+      const paintRing = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        ring.style.strokeDashoffset = String(1 - (max > 0 ? Math.min(1, scrollY / max) : 0));
+      };
+      addEventListener('scroll', paintRing, { passive: true });
+      addEventListener('resize', paintRing);
+      paintRing();
+    }
   }
 
   // 9. Smooth theme cross-fade where the View Transitions reveal (main.js) is not used

@@ -140,11 +140,23 @@ section{position:relative;padding:var(--section) 0}
 .sh{margin-bottom:8px;font:.8rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc-t)}
 h2{margin-bottom:28px;font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.01em}
 .about{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--s7);align-items:start}
-.me{width:min(200px,60%);margin-bottom:var(--s5);border:1px solid transparent;border-radius:var(--r3);overflow:hidden;background:linear-gradient(var(--card),var(--card)) padding-box,var(--hair) border-box;box-shadow:var(--e2)}
+/* portrait: rotating gradient frame, one scan pass, floating chips, pointer tilt (js/fx.js) */
+.me{position:relative;width:min(200px,60%);margin-bottom:var(--s6);transform-style:preserve-3d;transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.me-f{position:relative;overflow:hidden;border:2px solid transparent;border-radius:var(--r3);background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--ang),var(--acc),var(--acc2),var(--bd) 45%,var(--bd) 60%,var(--acc)) border-box;box-shadow:var(--e2);animation:spin 7s linear infinite}
 .me img{display:block;width:100%;height:auto;aspect-ratio:1}
-@media (min-width:760px){.about{grid-template-columns:240px minmax(0,1fr)}.me{grid-column:1;grid-row:1/span 3;width:240px;margin:0}.about>:not(.me){grid-column:2}}
+.me-f::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgb(255 255 255 / .2),transparent 70%);transition:opacity .3s}
+.me:hover .me-f::before{opacity:1}
+.me-f::after{content:"";position:absolute;left:0;right:0;top:0;height:35%;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--acc) 30%,transparent));border-bottom:2px solid var(--acc);transform:translateY(-110%)}
+.me.scan .me-f::after{animation:scan 1.6s ease-in-out .3s}
+@keyframes scan{to{transform:translateY(300%)}}
+.me-c{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--fg);font:.75rem var(--mono);box-shadow:var(--e1);transform:translateZ(30px);animation:bob 5s ease-in-out infinite alternate}
+.me-c i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:pulse 2s infinite}
+.me-c1{top:14px;right:-14px;color:var(--acc-t)}
+.me-c2{bottom:-12px;left:14px;animation-delay:-2.5s}
+@keyframes bob{from{translate:0 -3px}to{translate:0 4px}}
+@media (min-width:760px){.about{grid-template-columns:240px minmax(0,1fr)}.me{grid-column:1;grid-row:1/span 3;width:240px;margin:0 0 var(--s4)}.about>:not(.me){grid-column:2}}
 .about p:not(.sh){max-width:var(--measure);font-size:1.05rem;color:var(--mut)}
-.js .reveal{opacity:0;translate:0 26px;transition:opacity .7s,translate .7s}
+.js .reveal{opacity:0;translate:0 26px;transition:opacity .7s calc(var(--st,0)*90ms),translate .7s calc(var(--st,0)*90ms)}
 .js .reveal.in{opacity:1;translate:0 0}
 
 /* ---------- 6. experience: a CI workflow run ---------- */
@@ -266,6 +278,17 @@ footer{position:relative;z-index:1;padding:30px 0;border-top:1px solid var(--bd)
 html.theming *,html.theming *::before,html.theming *::after{transition:background-color .45s,color .45s,border-color .45s,box-shadow .45s!important}
 .card:hover,.pod:hover,.cred:hover{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--hair) border-box}
 
+/* scroll progress ring: back to top, shown once the hero is out of view */
+#totop{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));z-index:40;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--fg);box-shadow:var(--e2);cursor:pointer;opacity:0;visibility:hidden;translate:0 12px;transition:opacity .25s,translate .25s,visibility .25s}
+#totop.on{opacity:1;visibility:visible;translate:0 0}
+#totop:hover{color:var(--acc-t)}
+#totop svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#totop circle{stroke:var(--bd);stroke-width:3;transform:rotate(-90deg);transform-origin:center}
+#totop .r{stroke:var(--acc);stroke-dasharray:1;stroke-dashoffset:1}
+/* staggered entrance: neighbours in a row arrive one after another */
+.pod:nth-child(3n+2),.bento .tile:nth-child(3),.bento .tile:nth-child(6),.cred:nth-child(2){--st:1}
+.pod:nth-child(3n),.bento .tile:nth-child(4){--st:2}
+
 /* ---------- 11. small screens ---------- */
 @media (max-width:640px){
   .hero{padding:36px 0 28px}
@@ -377,9 +400,11 @@ html.vt-run *,html.vt-run *::before,html.vt-run *::after{transition:none!importa
 /* scroll-driven reveals and deploy bar where supported; js/main.js and js/fx.js fall back */
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
-    html.sd .reveal{opacity:1;translate:none;transition:none;animation:reveal-in linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+    html.sd .reveal{opacity:1;translate:none;transition:none;animation:reveal-in linear both;animation-timeline:view();animation-range:entry calc(var(--st,0)*12%) entry calc(45% + var(--st,0)*12%)}
     html.sd #deploy-bar{animation:bar-grow linear both;animation-timeline:scroll(root)}
+    html.sd #totop .r{animation:ring-fill linear both;animation-timeline:scroll(root)}
   }
 }
+@keyframes ring-fill{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes reveal-in{from{opacity:0;translate:0 26px}}
 @keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
