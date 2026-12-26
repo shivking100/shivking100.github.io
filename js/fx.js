@@ -1,5 +1,5 @@
 // Tech-themed motion: deploy progress bar, workflow-run replay (also on demand), pod boot,
-// text scramble, count-up stats, magnetic buttons, heading glitch, portrait, progress ring.
+// text scramble, count-up stats, magnetic buttons, headline slide, line drawings, portrait, progress ring.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -140,7 +140,10 @@
     });
   }
 
-  // 8. Heading glitch reveal
+  // 5. Line drawings sketch themselves the first time they are seen
+  $$('.draw').forEach((d) => onceVisible(d, () => d.classList.add('in'), 0.35));
+
+  // 8. Headlines slide in
   $$('section h2').forEach((h) => {
     h.classList.add('hd');
     // Observe the unclipped label above the heading; a fully clipped target never intersects.
@@ -148,16 +151,16 @@
     onceVisible(trigger, () => h.classList.add('in'), 0.6);
   });
 
-  // 10. Pointer spotlight on project tiles, pods and credential cards
+  // 10. Pointer spotlight on pods and credential cards
   if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.card, .pod, .cred').forEach((c) => c.addEventListener('pointermove', (e) => {
+    $$('.pod, .cred').forEach((c) => c.addEventListener('pointermove', (e) => {
       const r = c.getBoundingClientRect();
       c.style.setProperty('--mx', `${e.clientX - r.left}px`);
       c.style.setProperty('--my', `${e.clientY - r.top}px`);
     }));
   }
 
-  // 11. Portrait: scan once when first seen; tilt and glare follow the pointer
+  // 11. Portrait: scan once when first seen; tilts toward the pointer
   const me = $('#me');
   if (me && !reduce) {
     onceVisible(me, () => me.classList.add('scan'), 0.6);
@@ -167,8 +170,6 @@
         const x = e.clientX - r.left, y = e.clientY - r.top;
         me.style.setProperty('--ry', `${((x / r.width) - .5) * 16}deg`);
         me.style.setProperty('--rx', `${(.5 - (y / r.height)) * 16}deg`);
-        me.style.setProperty('--mx', `${x}px`);
-        me.style.setProperty('--my', `${y}px`);
       });
       me.addEventListener('pointerleave', () => ['--rx', '--ry'].forEach((p) => me.style.removeProperty(p)));
     }

@@ -556,7 +556,7 @@
         askQ?.closest('.tile')?.scrollIntoView({ behavior: smooth, block: 'center' });
         askQ?.focus({ preventScroll: true });
       } },
-      { label: 'Open the terminal', kind: 'demo', run: () => { goTo('top'); cmdIn?.focus({ preventScroll: true }); } },
+      { label: 'Open the terminal', kind: 'demo', run: () => { $('#shell')?.scrollIntoView({ behavior: smooth, block: 'center' }); cmdIn?.focus({ preventScroll: true }); } },
       { label: 'Re-run the career pipeline', kind: 'action', run: replay },
       { label: 'Schedule a pod on the cluster', kind: 'action', run: () => emit('cluster:spawn') },
       { label: 'Toggle light / dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },

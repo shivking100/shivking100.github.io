@@ -114,18 +114,6 @@
     el.textContent = [yy ? `${yy}y` : '', mm ? `${mm}m` : ''].filter(Boolean).join(' ');
   });
 
-  // Card tilt toward the pointer
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.card').forEach((c) => {
-      c.addEventListener('pointermove', (e) => {
-        const r = c.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-        c.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
-      });
-      c.addEventListener('pointerleave', () => { c.style.transform = ''; });
-    });
-  }
-
   // Toast (also used by other scripts via the site:toast event) + keyboard shortcuts
   const toast = $('#toast');
   let tt;

@@ -6,7 +6,10 @@ Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 jetbrains-mono-latin.woff2 (JetBrains Mono 2.211, latin subset, variable weight 400-800)
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
-Both files are unmodified copies of the Google Fonts web builds.
+krona-one-latin.woff2 (Krona One 1.003, latin subset)
+Copyright (c) 2011, Sorkin Type Co (www.sorkintype.com) with Reserved Font Name "Krona".
+
+All three files are unmodified copies of the Google Fonts web builds.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

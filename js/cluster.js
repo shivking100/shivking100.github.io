@@ -64,7 +64,7 @@
       for (let j = i + 1; j < nodes.length; j++) {
         const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
         if (d < 140) {
-          ctx.globalAlpha = (1 - d / 140) * .28;
+          ctx.globalAlpha = (1 - d / 140) * .2;
           ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
           if (!reduce && (i + j) % 6 === 0) {
             const f = ((t / 1800) + i * .17) % 1;
@@ -74,9 +74,9 @@
         }
       }
     }
-    ctx.fillStyle = a1;
+    ctx.fillStyle = a2; // grey mesh; the accent marks only moving traffic and scheduled pods
     for (const n of nodes) {
-      ctx.globalAlpha = .75 * (reduce ? 1 : .6 + .4 * Math.sin(t / 900 + n.p));
+      ctx.globalAlpha = .5 * (reduce ? 1 : .6 + .4 * Math.sin(t / 900 + n.p));
       ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
     }
     // Scheduled pods: a ring, a ripple when they land, and a short-lived name label
