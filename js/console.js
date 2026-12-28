@@ -561,6 +561,7 @@
       { label: 'Schedule a pod on the cluster', kind: 'action', run: () => emit('cluster:spawn') },
       { label: 'Toggle light / dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
       { label: 'Copy link to this page', kind: 'action', run: copyLink },
+      { label: 'Beyond code: playlist, music, photos', kind: 'peek', run: () => emit('peek:open') },
       { label: 'Open LinkedIn', kind: 'link', run: () => openTab(LINKS.linkedin) },
       { label: 'Open GitHub', kind: 'link', run: () => openTab(LINKS.github) },
       ...$$('.job').map((job) => ({
@@ -588,7 +589,8 @@
       const it = view[i];
       if (!it) return;
       dlg.close();
-      it.run();
+      if (document.documentElement.classList.contains('peek') && it.kind !== 'peek') emit('peek:close', { after: () => it.run() });
+      else it.run();
     };
     const render = () => {
       const raw = clean(pq.value).slice(0, 80), q = norm(raw);
