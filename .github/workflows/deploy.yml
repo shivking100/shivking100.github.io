@@ -1,0 +1,35 @@
+# Deploys the site to GitHub Pages only when you ask for it. Pushing to a branch does nothing.
+#   Manual: Actions tab > "Deploy site" > Run workflow, then pick the branch (or tag) to publish.
+#   Tag:    git tag v1.2.0 && git push origin v1.2.0
+name: Deploy site
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. A running deploy is never cancelled by a newer one; the newer one waits.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
