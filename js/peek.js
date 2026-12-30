@@ -1,6 +1,7 @@
 // "Beyond code": a second layout (playlist, music taste, photography) that replaces the work
-// layout when the header button is pressed. The swap runs inside a View Transition (a circle
-// growing out of the pressed button); without that API, or with reduced motion, it is instant.
+// layout when the header button is pressed. The swap runs inside a View Transition (a sheet of
+// newspaper unrolling down the page, and rolling back up on close); without that API, or with
+// reduced motion, it is instant.
 // The content is static HTML in #beyond. This file toggles it, keeps the browser Back button
 // in step, and drives the photo viewer. Other scripts use the events peek:open and peek:close.
 (() => {
@@ -13,10 +14,28 @@
   let open = false, running = null, lastY = 0;
   let waiters = []; // resolved once a Back-button close has finished
   let closing = null; // a history.back() close that is still in flight
+  let opening = null; // an open that is still waiting for the newspaper fonts
+  const dateEl = $('#np-date');
+
+  // The masthead and body fonts are only used by this layout, so they load on first intent.
+  // Waiting is capped so a slow connection never blocks the swap.
+  const warm = () => {
+    if (!document.fonts) return Promise.resolve();
+    const loads = ['700 1em UnifrakturCook', '1em "IM Fell English"'].map((f) => document.fonts.load(f, 'Aa').catch(() => []));
+    return Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, 600))]);
+  };
+  ['pointerenter', 'focus', 'touchstart'].forEach((t) => btn.addEventListener(t, warm, { once: true, passive: true }));
 
   const swap = (want) => {
     open = want;
-    if (want) lastY = scrollY;
+    if (want) {
+      lastY = scrollY;
+      if (dateEl) {
+        const d = new Date();
+        dateEl.textContent = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        dateEl.dateTime = d.toISOString().slice(0, 10);
+      }
+    }
     main.hidden = want;
     view.hidden = !want;
     root.classList.toggle('peek', want);
@@ -37,15 +56,18 @@
       focusAfter();
       return Promise.resolve();
     }
-    const r = origin.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     root.classList.add('vt-run');
     const vt = document.startViewTransition(() => swap(want));
     vt.ready.then(() => {
+      // Open: the newspaper unrolls from the top. Close: the work page is pulled up from the bottom.
       root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+        { clipPath: want ? ['inset(0 0 100% 0)', 'inset(0 0 0 0)'] : ['inset(100% 0 0 0)', 'inset(0 0 0 0)'] },
+        { duration: 950, easing: 'cubic-bezier(.55, 0, .15, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+      // The page underneath scorches and darkens while the paper covers it.
+      root.animate(
+        { filter: ['none', 'sepia(1) brightness(.45)'] },
+        { duration: 950, easing: 'ease-in', fill: 'forwards', pseudoElement: '::view-transition-old(root)' },
       );
     }, () => { /* transition skipped (for example a hidden tab): the swap still ran */ });
     const settle = () => { root.classList.remove('vt-run'); running = null; focusAfter(); };
@@ -56,8 +78,13 @@
   const wantsPeek = () => location.hash === '#beyond';
   const openPeek = (origin) => {
     if (open) return Promise.resolve();
-    try { history.pushState({ peek: 1 }, '', '#beyond'); } catch (_) { /* history blocked: Back will not close it */ }
-    return go(true, origin);
+    if (opening) return opening;
+    opening = warm().then(() => {
+      opening = null;
+      try { history.pushState({ peek: 1 }, '', '#beyond'); } catch (_) { /* history blocked: Back will not close it */ }
+      return go(true, origin);
+    });
+    return opening;
   };
   // Closing through history.back() keeps the Back button honest; popstate then runs the swap.
   const closePeek = () => {

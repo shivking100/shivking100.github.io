@@ -1,0 +1,3 @@
+UnifrakturCook (unifraktur-cook-latin.woff2): Copyright Peter Wiegel. SIL Open Font License 1.1.
+IM Fell English (im-fell-english-latin.woff2): Copyright Igino Marini. SIL Open Font License 1.1.
+Both are redistributed unmodified from Google Fonts. Licence text: https://openfontlicense.org (same licence as OFL.txt in this folder).

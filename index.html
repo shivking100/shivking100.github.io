@@ -19,7 +19,7 @@
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/krona-one-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=10">
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -342,21 +342,22 @@
 </div>
 </main>
 
-<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94"/></symbol></svg>
+<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false"><filter id="np-rough" x="-3%" y="-1%" width="106%" height="102%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10"/></filter><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94"/></symbol></svg>
 <main class="beyond" id="beyond" aria-labelledby="beyond-h" hidden>
 <div class="wrap">
 
 <section class="bey-head">
-  <p class="sh">beyond code</p>
-  <h2 id="beyond-h" tabindex="-1">Off the clock</h2>
+  <p class="np-line"><span>Hyderabad</span><time id="np-date">Late edition</time><span>Price: one kind word</span></p>
+  <h2 id="beyond-h" tabindex="-1">The Nightly Owl</h2>
+  <p class="np-sub">Songs &middot; Sounds &middot; Snapshots</p>
   <p class="lead">A small peek at what I listen to and what I shoot when I am not shipping.</p>
   <p class="bey-note" data-sample>Sample content. Replace every item marked data-sample before publishing.</p>
-  <button class="btn p" id="peek-back" type="button">Back to work</button>
+  <button class="btn p" id="peek-back" type="button">Back to the main edition</button>
 </section>
 
-<section class="bey-sec" aria-labelledby="bey-pl">
+<section class="bey-sec bey-pl" aria-labelledby="bey-pl">
   <p class="sh">01 · playlist</p>
-  <h3 class="bey-h" id="bey-pl">Liked songs</h3>
+  <h3 class="bey-h" id="bey-pl">Ear-worms on the loose</h3>
   <div class="bey-grid">
     <div class="deck paper">
       <svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="82"/><circle cx="100" cy="100" r="68"/><circle cx="100" cy="100" r="54"/><circle cx="100" cy="100" r="30"/><circle class="hub" cx="100" cy="100" r="5"/><path d="M100 4v22M100 174v22"/></svg>
@@ -375,9 +376,9 @@
   </div>
 </section>
 
-<section class="bey-sec" aria-labelledby="bey-mu">
+<section class="bey-sec bey-mu" aria-labelledby="bey-mu">
   <p class="sh">02 · music taste</p>
-  <h3 class="bey-h" id="bey-mu">What is on repeat</h3>
+  <h3 class="bey-h" id="bey-mu">Sound advice: what is on repeat</h3>
   <ul class="taste" role="list">
     <li data-sample><b>Genre one</b><span>One line on why it is on repeat.</span></li>
     <li data-sample><b>Genre two</b><span>One line on why it is on repeat.</span></li>
@@ -388,9 +389,9 @@
   </ul>
 </section>
 
-<section class="bey-sec" aria-labelledby="bey-ph">
+<section class="bey-sec bey-ph" aria-labelledby="bey-ph">
   <p class="sh">03 · photography</p>
-  <h3 class="bey-h" id="bey-ph">Through the lens</h3>
+  <h3 class="bey-h" id="bey-ph">Moving pictures: through the lens</h3>
   <!-- To use a real photo, replace the <svg class="shot-art"> in a frame with:
        <img src="img/photos/01.jpg" width="1200" height="800" alt="what the photo shows" loading="lazy" decoding="async">
        and update data-cap. Add data-full="img/photos/01-large.jpg" to the button for a bigger file in the viewer. -->
@@ -432,6 +433,6 @@
 <script src="js/main.js?v=3" defer></script>
 <script src="js/fx.js?v=4" defer></script>
 <script src="js/console.js?v=4" defer></script>
-<script src="js/peek.js?v=3" defer></script>
+<script src="js/peek.js?v=4" defer></script>
 </body>
 </html>

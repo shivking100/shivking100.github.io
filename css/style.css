@@ -516,17 +516,115 @@ html:not(.js) .peekbtn{display:none}
 #lb-cap{margin-right:auto;font:.8rem var(--mono)}
 .lb-n{font:.75rem var(--mono);color:var(--mut)}
 
+/* ---------- 15. beyond code as a wizarding newspaper ---------- */
+@font-face{font-family:UnifrakturCook;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/unifraktur-cook-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IM Fell English";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/im-fell-english-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.beyond,.lightbox{
+  color-scheme:light;
+  --np-paper:#d9c89d;--np-paper2:#cbb884;--np-ink:#241a10;--np-red:#7a2316;--np-mat:#e9dcb8;
+  --serif:"IM Fell English","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --black:UnifrakturCook,"Old English Text MT",Georgia,serif;
+  --fg:var(--np-ink);--mut:#4d3b27;--bd:var(--np-ink);--acc:var(--np-red);--acc-t:var(--np-red);--on-acc:#f3e7c6;
+  --bg:var(--np-paper);--bg2:var(--np-paper2);--card:#dfcfa4;
+}
+.beyond{padding:var(--s7) 0 var(--s9);background:radial-gradient(ellipse at 50% 0,#1c140c,#0b0805 70%);color:var(--np-ink);font:1.05rem/1.55 var(--serif)}
+.beyond h2,.beyond h3{font-family:var(--serif);font-weight:400;text-transform:none;letter-spacing:0}
+.beyond .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s6);isolation:isolate;width:calc(100% - 24px);max-width:1120px;padding:clamp(18px,4vw,52px)}
+.beyond .wrap::before{content:"";position:absolute;inset:0;z-index:-1;filter:url(#np-rough);
+  background:
+    radial-gradient(ellipse 24% 12% at 16% 20%,rgb(120 78 28 / .24),transparent 70%),
+    radial-gradient(ellipse 18% 9% at 84% 58%,rgb(120 78 28 / .2),transparent 70%),
+    radial-gradient(ellipse 34% 7% at 56% 93%,rgb(90 54 18 / .2),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .13 0 0 0 0 .05 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    var(--np-paper);
+  box-shadow:inset 0 0 70px 16px rgb(62 30 8 / .62),0 28px 60px rgb(0 0 0 / .65)}
+.bey-head{grid-column:1/-1;padding:0 0 var(--s5);border-bottom:4px double var(--np-ink);text-align:center}
+.np-line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px var(--s4);padding:7px 0;border-block:1px solid var(--np-ink);font-size:.78rem;line-height:1;letter-spacing:.16em;text-transform:uppercase}
+.bey-head h2{margin:var(--s4) 0 0;font:700 clamp(2.6rem,10.5vw,8.5rem)/.95 var(--black);text-shadow:0 1px 0 rgb(255 255 255 / .3)}
+.np-sub{margin:var(--s3) 0 0;padding-top:var(--s2);border-top:1px solid var(--np-ink);font-size:.85rem;letter-spacing:.34em;text-transform:uppercase;color:var(--np-red)}
+.bey-head .lead{max-width:46ch;margin:var(--s4) auto 0;font-size:1.2rem;color:var(--mut)}
+.beyond .bey-note{display:block;width:fit-content;max-width:100%;margin:var(--s4) auto 0;padding:6px 12px;border:1px dashed var(--np-red);background:rgb(255 244 200 / .4);rotate:-1deg;font:.85rem var(--serif);color:var(--np-red)}
+.beyond .btn{margin:var(--s4) 0 0;border-radius:0;border-color:var(--np-ink);font:.85rem/1.3 var(--serif);letter-spacing:.14em}
+#beyond-h:focus-visible{outline:none}
+.beyond .bey-sec{padding:0}
+.beyond .sh{margin-bottom:var(--s2);font:.78rem/1 var(--serif);letter-spacing:.24em;color:var(--np-red)}
+.beyond .sh::before{content:"\2726";border:0;font-size:.9rem}
+.beyond .sh::after{height:1px;background:var(--np-ink);opacity:.55}
+.beyond .bey-h{margin-bottom:var(--s4);padding-bottom:var(--s2);border-bottom:3px double var(--np-ink);font:400 clamp(1.5rem,3.2vw,2.4rem)/1.05 var(--serif);text-transform:uppercase;letter-spacing:.02em;-webkit-text-stroke:.6px var(--np-ink)}
+.beyond .bey-grid{grid-template-columns:minmax(0,1fr)}
+.bey-ph{order:1}.bey-pl{order:2}.bey-mu{order:3}
+@media (min-width:900px){
+  .beyond .wrap{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s7)}
+  .bey-ph{grid-column:1/3;grid-row:2;order:0}
+  .bey-pl{grid-column:3;grid-row:2;order:0;padding-left:var(--s5);border-left:1px solid var(--np-ink)}
+  .bey-mu{grid-column:1/-1;grid-row:3;order:0}
+}
+@media (max-width:520px){.np-line span:last-child{display:none}.np-line{justify-content:space-between}}
+
+/* playlist: the "hit parade" column */
+.beyond .deck.paper{align-items:center;gap:var(--s2);padding:var(--s4);border:3px double var(--np-ink);background:none;color:var(--np-ink);text-align:center;rotate:.5deg}
+.beyond .disc{width:min(100%,140px);margin-bottom:var(--s2);stroke:var(--np-ink)}
+.beyond .disc .hub{fill:var(--np-ink)}
+.beyond .deck-k{justify-content:center;font:.78rem var(--serif);letter-spacing:.22em}
+.beyond .deck-t{font:700 clamp(1.9rem,3vw,2.5rem)/1 var(--black);text-transform:none;letter-spacing:0}
+.beyond .tracks{margin-top:var(--s4);border-top:2px solid var(--np-ink)}
+.beyond .tracks li{grid-template-columns:2em minmax(0,1fr) auto;min-height:0;padding:var(--s2) 0;border-bottom:1px dotted var(--np-ink)}
+.beyond .tracks li:hover{background:rgb(36 26 16 / .08)}
+.beyond .tn{font:.95rem var(--serif);color:var(--np-red)}
+.beyond .tt b{font:400 1.08rem/1.2 var(--serif)}
+.beyond .tt i,.beyond .tm{font:.9rem var(--serif);color:var(--mut)}
+
+/* music taste: columns of short pieces with drop caps */
+.beyond .taste{border:0;border-top:2px solid var(--np-ink)}
+.beyond .taste li,.beyond .taste li:nth-child(even){min-height:0;padding:var(--s4);border:0;border-right:1px solid rgb(36 26 16 / .55);border-bottom:1px dotted var(--np-ink);background:none;color:var(--np-ink);--mut:#4d3b27;--acc-t:var(--np-red)}
+.beyond .taste li::before{content:"No. " counter(t);font:.8rem var(--serif);letter-spacing:.18em;text-transform:uppercase}
+.beyond .taste b{font:400 clamp(1.2rem,2.2vw,1.6rem)/1.1 var(--serif);text-transform:uppercase;letter-spacing:.03em;-webkit-text-stroke:.5px var(--np-ink)}
+.beyond .taste span{margin-top:0;font-size:1.02rem;color:var(--mut)}
+.beyond .taste span::first-letter{float:left;padding:.04em .1em 0 0;font:700 2.3em/.8 var(--black);color:var(--np-red)}
+
+/* photography: framed "moving photographs" */
+.beyond .shots{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(150px,34vw,230px);gap:var(--s5)}
+.beyond .shots li:nth-child(n){grid-column:auto;grid-row:auto}
+.beyond .shots li:nth-child(1){grid-column:span 2;grid-row:span 2}
+.beyond .shots li:nth-child(6){grid-column:span 2}
+.beyond .shot{border:0;border-radius:1px;background:#1b130c;color:var(--np-mat);box-shadow:0 0 0 6px var(--np-mat),0 0 0 7px var(--np-ink),5px 9px 14px 4px rgb(40 20 5 / .45);transition:transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s}
+.beyond .shot:hover{transform:translateY(-4px) rotate(-.7deg);box-shadow:0 0 0 6px var(--np-mat),0 0 0 7px var(--np-ink),8px 16px 20px 4px rgb(40 20 5 / .5)}
+.beyond .shot img{filter:sepia(.7) contrast(1.08) brightness(.95)}
+.beyond .shot::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgb(30 12 0 / .6))}
+.beyond .shot-cap{left:0;right:0;z-index:1;padding:22px 12px 7px;background:linear-gradient(transparent,rgb(15 8 2 / .82));font:.88rem var(--serif);letter-spacing:.06em;color:#f0e4c6}
+
+/* viewer */
+.lightbox{border:12px solid #1b130c;outline:1px solid #8a6a3a;background:var(--np-paper);color:var(--np-ink);font-family:var(--serif)}
+.lightbox::backdrop{background:rgb(8 5 2 / .88)}
+.lb-art{background:#1b130c;color:var(--np-mat);overflow:hidden}
+.lb-art img{filter:sepia(.4) contrast(1.05)}
+.lb-bar{border-top:3px double var(--np-ink)}
+#lb-cap{font:1rem var(--serif)}
+.lb-n{font:.85rem var(--serif);color:var(--mut)}
+
 @media (prefers-reduced-motion:no-preference){
-  .disc{animation:bey-spin 14s linear infinite}
+  .disc{animation:bey-spin 18s linear infinite}
   .eq i{animation:bey-eq .9s ease-in-out infinite alternate}
   .eq i:nth-child(2){animation-delay:-.3s}
   .eq i:nth-child(3){animation-delay:-.6s}
   .eq i:nth-child(4){animation-delay:-.15s}
-  .beyond.in .bey-head,.beyond.in .bey-sec{animation:bey-rise .7s cubic-bezier(.2,.7,.2,1) both}
-  .beyond.in .bey-sec:nth-of-type(2){animation-delay:.12s}
-  .beyond.in .bey-sec:nth-of-type(3){animation-delay:.24s}
-  .beyond.in .bey-sec:nth-of-type(4){animation-delay:.36s}
+  .shot img,.shot .shot-art{animation:bey-drift 14s ease-in-out infinite alternate}
+  .shot::after{animation:bey-flick 7s linear infinite}
+  .shots li:nth-child(2n) .shot img,.shots li:nth-child(2n) .shot-art{animation-duration:19s;animation-delay:-6s}
+  .shots li:nth-child(3n) .shot::after{animation-duration:9s;animation-delay:-3s}
+  .lb-art img{animation:bey-drift 22s ease-in-out infinite alternate}
+  .beyond.in .bey-head{animation:bey-fade 1s both}
+  .beyond.in .bey-head h2{animation:bey-ink 1.6s cubic-bezier(.4,0,.2,1) .3s both}
+  .beyond.in .bey-h{animation:bey-ink 1.1s cubic-bezier(.4,0,.2,1) both}
+  .beyond.in .bey-sec{animation:bey-paste .9s cubic-bezier(.2,.9,.3,1.1) both}
+  .beyond.in .bey-ph,.beyond.in .bey-ph .bey-h{animation-delay:.55s}
+  .beyond.in .bey-pl,.beyond.in .bey-pl .bey-h{animation-delay:.8s}
+  .beyond.in .bey-mu,.beyond.in .bey-mu .bey-h{animation-delay:1.05s}
 }
 @keyframes bey-spin{to{rotate:360deg}}
 @keyframes bey-eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
-@keyframes bey-rise{from{opacity:0;translate:0 28px}}
+@keyframes bey-fade{from{opacity:0}}
+@keyframes bey-paste{from{opacity:0;translate:0 22px;rotate:-1.4deg}}
+@keyframes bey-ink{from{opacity:.2;filter:blur(3px);clip-path:inset(-10% 100% -10% 0)}55%{opacity:1}to{filter:none;clip-path:inset(-10% -2% -10% -2%)}}
+@keyframes bey-drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-1.6%,1.2%)}}
+@keyframes bey-flick{0%,84%,100%{opacity:1}86%{opacity:.55}88%{opacity:1}92%{opacity:.75}95%{opacity:1}}
