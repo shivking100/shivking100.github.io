@@ -43,16 +43,6 @@
     });
   }
 
-  // Typing line in the hero terminal
-  const typed = $('#typed');
-  const cmd = 'kubectl rollout status deploy/sivnarayan';
-  if (reduce) typed.textContent = cmd;
-  else {
-    let i = 0;
-    const tick = () => { typed.textContent = cmd.slice(0, ++i); if (i < cmd.length) setTimeout(tick, 45); };
-    setTimeout(tick, 500);
-  }
-
   // Scroll reveals: CSS scroll-driven animations where supported, IntersectionObserver otherwise
   if (!reduce && CSS.supports('animation-timeline: view()')) root.classList.add('sd');
   else {

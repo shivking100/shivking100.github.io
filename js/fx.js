@@ -1,5 +1,5 @@
-// Motion: scroll progress bar, workflow-run replay (also on demand), pod boot, entrance sparks,
-// count-up stats, magnetic buttons, written headlines, line drawings, card tilt, portrait, progress ring.
+// Motion: scroll progress bar, workflow-run replay (also on demand), pod boot, page entrance,
+// count-up stats, headlines, line drawings, progress ring. Also the dateline and pod events.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -75,28 +75,20 @@
     }, 0.4);
   });
 
-  // 4. Entrance: throw embers off the edge of the name while CSS writes it, then drop html.intro
-  //    so the entrance does not play again when the page returns from the Beyond layout.
-  const root = document.documentElement, name = $('h1 em');
-  if (reduce || !name) root.classList.remove('intro');
-  else {
-    const write = name.getAnimations().find((a) => a.animationName === 'write');
-    let next = 0;
-    const spark = (t) => {
-      const p = write?.effect.getComputedTiming().progress;
-      if (p == null || p >= 1) return;
-      if (t > next && write.currentTime > 300) {
-        next = t + 45;
-        const r = name.getBoundingClientRect();
-        document.dispatchEvent(new CustomEvent('ember:burst', {
-          detail: { x: r.left + r.width * Math.min(1, p * 1.05), y: r.top + r.height * (.3 + Math.random() * .45), n: 2, push: 1.1 },
-        }));
-      }
-      requestAnimationFrame(spark);
-    };
-    if (scrollY < innerHeight / 2) requestAnimationFrame(spark);
-    setTimeout(() => root.classList.remove('intro'), 3800);
-  }
+  // 4. Entrance plays once: drop html.intro when it is over so returning from Beyond does not repeat it
+  const root = document.documentElement;
+  if (reduce) root.classList.remove('intro');
+  else setTimeout(() => root.classList.remove('intro'), 3200);
+
+  // Dateline, and the small wordmark that appears once the nameplate has scrolled away
+  const folio = $('#folio-date'), plate = $('.hero h1');
+  if (folio) folio.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  if (plate) new IntersectionObserver(([e]) => root.classList.toggle('plate', e.isIntersecting), { rootMargin: '-58px 0px 0px' }).observe(plate);
+
+  // The terminal's deploy and scale commands ask for a pod; answer with its name
+  document.addEventListener('cluster:spawn', () => {
+    document.dispatchEvent(new CustomEvent('cluster:spawned', { detail: `pod/web-${Math.random().toString(36).slice(2, 6)}` }));
+  });
 
   // 6. Count-up numbers in the hero stats
   $$('.stats b').forEach((b) => {
@@ -116,21 +108,10 @@
     }, 0.6);
   });
 
-  // 7. Magnetic buttons
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.btn').forEach((b) => {
-      b.addEventListener('pointermove', (e) => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .15}px,${(e.clientY - r.top - r.height / 2) * .25 - 2}px)`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
-
   // 5. Line drawings sketch themselves the first time they are seen
   $$('.draw').forEach((d) => onceVisible(d, () => d.classList.add('in'), 0.35));
 
-  // 8. Headlines are written in
+  // 8. Headlines are pressed in
   $$('section h2').forEach((h) => {
     h.classList.add('hd');
     // Observe the unclipped label above the heading; a fully clipped target never intersects.
@@ -138,52 +119,9 @@
     onceVisible(trigger, () => h.classList.add('in'), 0.6);
   });
 
-  // 10. Pointer spotlight on pods and credential cards
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.pod, .cred').forEach((c) => c.addEventListener('pointermove', (e) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      c.style.setProperty('--my', `${e.clientY - r.top}px`);
-    }));
-  }
-
-  // 13. Project cards tilt toward the pointer and catch the light
-  if (!reduce && matchMedia('(hover: hover)').matches) {
-    $$('.tile').forEach((c) => {
-      c.addEventListener('pointermove', (e) => {
-        const r = c.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        const deg = r.width > 800 ? 2.5 : 5; // wide cards need less angle for the same depth
-        c.classList.add('lit');
-        c.style.setProperty('--gx', `${x * 100}%`);
-        c.style.setProperty('--gy', `${y * 100}%`);
-        c.style.setProperty('--ry', `${(x - .5) * deg}deg`);
-        c.style.setProperty('--rx', `${(.5 - y) * deg}deg`);
-      });
-      c.addEventListener('pointerleave', () => {
-        c.classList.remove('lit');
-        ['--rx', '--ry'].forEach((p) => c.style.removeProperty(p));
-      });
-    });
-  }
-
   // 14. Pause endless loops in sections that are off screen
   const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)));
   $$('#main section').forEach((s) => seen.observe(s));
-
-  // 11. Portrait tilts toward the pointer
-  const me = $('#me');
-  if (me && !reduce) {
-    if (matchMedia('(hover: hover)').matches) {
-      me.addEventListener('pointermove', (e) => {
-        const r = me.getBoundingClientRect();
-        const x = e.clientX - r.left, y = e.clientY - r.top;
-        me.style.setProperty('--ry', `${((x / r.width) - .5) * 16}deg`);
-        me.style.setProperty('--rx', `${(.5 - (y / r.height)) * 16}deg`);
-      });
-      me.addEventListener('pointerleave', () => ['--rx', '--ry'].forEach((p) => me.style.removeProperty(p)));
-    }
-  }
 
   // 12. Scroll progress ring that doubles as a back-to-top button
   const hero = $('#top');

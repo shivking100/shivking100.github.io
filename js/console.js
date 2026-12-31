@@ -372,7 +372,6 @@
         ['go', 'cd <section> · ls · open resume|linkedin|github · contact'],
         ['do', 'rerun · deploy · theme [light|dark] · history · clear'],
         ['fun', 'sudo hire sivnarayan']].forEach(([k, v]) => print(`${pad(k, 9)}${v}`, 'o-dim'));
-      print('tip: click any empty space on the page to schedule a pod', 'o-dim');
     },
     whoami: () => print('Sivnarayan Pal · Software Engineer II @ HighRadius · Hyderabad', 'o-ok'),
     'get pods': () => {
@@ -561,7 +560,7 @@
       { label: 'Schedule a pod on the cluster', kind: 'action', run: () => emit('cluster:spawn') },
       { label: 'Toggle light / dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
       { label: 'Copy link to this page', kind: 'action', run: copyLink },
-      { label: 'Beyond code: playlist, music, photos', kind: 'peek', run: () => emit('peek:open') },
+      { label: 'Beyond code: my playlist', kind: 'peek', run: () => emit('peek:open') },
       { label: 'Open LinkedIn', kind: 'link', run: () => openTab(LINKS.linkedin) },
       { label: 'Open GitHub', kind: 'link', run: () => openTab(LINKS.github) },
       ...$$('.job').map((job) => ({

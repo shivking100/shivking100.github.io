@@ -17,11 +17,11 @@
   let opening = null; // an open that is still waiting for the newspaper fonts
   const dateEl = $('#np-date');
 
-  // The masthead and body fonts are only used by this layout, so they load on first intent.
+  // Make sure the masthead and headline fonts are ready before the paper unrolls.
   // Waiting is capped so a slow connection never blocks the swap.
   const warm = () => {
     if (!document.fonts) return Promise.resolve();
-    const loads = ['700 1em UnifrakturCook', '1em "IM Fell English"'].map((f) => document.fonts.load(f, 'Aa').catch(() => []));
+    const loads = ['700 1em UnifrakturCook', '600 1em Newsreader'].map((f) => document.fonts.load(f, 'Aa').catch(() => []));
     return Promise.race([Promise.all(loads), new Promise((resolve) => setTimeout(resolve, 600))]);
   };
   ['pointerenter', 'focus', 'touchstart'].forEach((t) => btn.addEventListener(t, warm, { once: true, passive: true }));
@@ -64,9 +64,9 @@
         { clipPath: want ? ['inset(0 0 100% 0)', 'inset(0 0 0 0)'] : ['inset(100% 0 0 0)', 'inset(0 0 0 0)'] },
         { duration: 950, easing: 'cubic-bezier(.55, 0, .15, 1)', pseudoElement: '::view-transition-new(root)' },
       );
-      // The page underneath scorches and darkens while the paper covers it.
+      // The page underneath darkens while the paper covers it.
       root.animate(
-        { filter: ['none', 'sepia(1) brightness(.45)'] },
+        { filter: ['none', 'brightness(.6)'] },
         { duration: 950, easing: 'ease-in', fill: 'forwards', pseudoElement: '::view-transition-old(root)' },
       );
     }, () => { /* transition skipped (for example a hidden tab): the swap still ran */ });
