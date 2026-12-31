@@ -1,5 +1,5 @@
-// Tech-themed motion: deploy progress bar, workflow-run replay (also on demand), pod boot,
-// text scramble, count-up stats, magnetic buttons, headline slide, line drawings, portrait, progress ring.
+// Motion: scroll progress bar, workflow-run replay (also on demand), pod boot, entrance sparks,
+// count-up stats, magnetic buttons, written headlines, line drawings, card tilt, portrait, progress ring.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -46,7 +46,7 @@
       for (let i = 0; i < jobs.length; i++) {
         jobs[i].dataset.status = 'running';
         if (finals[i] === 'running') break;
-        await sleep(reduce ? 120 : 380);
+        await sleep(reduce ? 120 : 620); // matches the inked line in css/style.css
         jobs[i].dataset.status = finals[i];
       }
       rerun?.removeAttribute('aria-disabled');
@@ -75,41 +75,28 @@
     }, 0.4);
   });
 
-  // 4. Scramble-decrypt text (elements with data-scramble)
-  const GLYPHS = '01<>/{}#$%&*+=?';
-  function scramble(el) {
-    const final = el.textContent;
-    if (reduce) return;
-    el.setAttribute('aria-label', final);
-    // Pin each word's width so glyph swaps cannot re-wrap the heading.
-    el.textContent = '';
-    const words = final.split(' ').map((w, i) => {
-      if (i) el.appendChild(document.createTextNode(' '));
-      const sp = document.createElement('span');
-      sp.textContent = w;
-      el.appendChild(sp);
-      return sp;
-    });
-    const widths = words.map((sp) => sp.getBoundingClientRect().width);
-    words.forEach((sp, i) => {
-      sp.style.cssText = `display:inline-block;white-space:nowrap;width:${widths[i]}px`;
-    });
-    let frame = 0;
-    const total = 28;
-    const id = setInterval(() => {
-      frame++;
-      const keep = Math.floor((frame / total) * final.length);
-      let pos = 0;
-      words.forEach((sp, wi) => {
-        const w = final.split(' ')[wi];
-        sp.textContent = w.split('').map((c, i) =>
-          pos + i < keep ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]).join('');
-        pos += w.length + 1;
-      });
-      if (frame >= total) { clearInterval(id); el.textContent = final; }
-    }, 40);
+  // 4. Entrance: throw embers off the edge of the name while CSS writes it, then drop html.intro
+  //    so the entrance does not play again when the page returns from the Beyond layout.
+  const root = document.documentElement, name = $('h1 em');
+  if (reduce || !name) root.classList.remove('intro');
+  else {
+    const write = name.getAnimations().find((a) => a.animationName === 'write');
+    let next = 0;
+    const spark = (t) => {
+      const p = write?.effect.getComputedTiming().progress;
+      if (p == null || p >= 1) return;
+      if (t > next && write.currentTime > 300) {
+        next = t + 45;
+        const r = name.getBoundingClientRect();
+        document.dispatchEvent(new CustomEvent('ember:burst', {
+          detail: { x: r.left + r.width * Math.min(1, p * 1.05), y: r.top + r.height * (.3 + Math.random() * .45), n: 2, push: 1.1 },
+        }));
+      }
+      requestAnimationFrame(spark);
+    };
+    if (scrollY < innerHeight / 2) requestAnimationFrame(spark);
+    setTimeout(() => root.classList.remove('intro'), 3800);
   }
-  $$('[data-scramble]').forEach((el) => setTimeout(() => scramble(el), 350));
 
   // 6. Count-up numbers in the hero stats
   $$('.stats b').forEach((b) => {
@@ -143,7 +130,7 @@
   // 5. Line drawings sketch themselves the first time they are seen
   $$('.draw').forEach((d) => onceVisible(d, () => d.classList.add('in'), 0.35));
 
-  // 8. Headlines slide in
+  // 8. Headlines are written in
   $$('section h2').forEach((h) => {
     h.classList.add('hd');
     // Observe the unclipped label above the heading; a fully clipped target never intersects.
@@ -160,10 +147,33 @@
     }));
   }
 
-  // 11. Portrait: scan once when first seen; tilts toward the pointer
+  // 13. Project cards tilt toward the pointer and catch the light
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    $$('.tile').forEach((c) => {
+      c.addEventListener('pointermove', (e) => {
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        const deg = r.width > 800 ? 2.5 : 5; // wide cards need less angle for the same depth
+        c.classList.add('lit');
+        c.style.setProperty('--gx', `${x * 100}%`);
+        c.style.setProperty('--gy', `${y * 100}%`);
+        c.style.setProperty('--ry', `${(x - .5) * deg}deg`);
+        c.style.setProperty('--rx', `${(.5 - y) * deg}deg`);
+      });
+      c.addEventListener('pointerleave', () => {
+        c.classList.remove('lit');
+        ['--rx', '--ry'].forEach((p) => c.style.removeProperty(p));
+      });
+    });
+  }
+
+  // 14. Pause endless loops in sections that are off screen
+  const seen = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)));
+  $$('#main section').forEach((s) => seen.observe(s));
+
+  // 11. Portrait tilts toward the pointer
   const me = $('#me');
   if (me && !reduce) {
-    onceVisible(me, () => me.classList.add('scan'), 0.6);
     if (matchMedia('(hover: hover)').matches) {
       me.addEventListener('pointermove', (e) => {
         const r = me.getBoundingClientRect();
