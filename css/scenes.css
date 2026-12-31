@@ -1,0 +1,169 @@
+/* Scenes (js/scenes/): the castle at the top and at Contact, the red hall of staircases, the potion cupboard
+   and the engraved things. Loaded after style.css, so later rules win.
+   html.flat = no WebGL: the still picture and the older line drawings are used instead. */
+:root{--paper:#211710;--paper-fg:#ecdcbc;--tear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='26' preserveAspectRatio='none' viewBox='0 0 1400 26'%3E%3Cpath d='M0 0V10.3L10 10.3 20 11.3 30 10.3 40 9.3 50 6.9 60 5.3 70 4.9 80 4.1 90 5.4 100 4.0 110 5.0 120 5.0 130 6.1 140 6.6 150 5.6 160 4.6 170 4.7 180 4.9 190 6.5 200 6.3 210 6.5 220 6.5 230 7.9 240 8.1 250 5.8 260 7.3 270 5.5 280 6.5 290 4.8 300 4.8 310 5.2 320 5.0 330 5.1 340 6.9 350 9.3 360 10.0 370 12.0 380 11.9 390 11.0 400 10.9 410 11.8 420 12.8 430 14.8 440 15.0 450 16.4 460 17.5 470 19.4 480 18.2 490 20.4 500 20.3 510 19.7 520 21.3 530 20.7 540 20.8 550 23.0 560 22.7 570 22.0 580 24.0 590 21.7 600 20.4 610 19.5 620 18.1 630 18.5 640 18.2 650 18.6 660 18.9 670 17.4 680 15.6 690 14.8 700 13.8 710 13.4 720 12.9 730 12.3 740 12.4 750 11.0 760 11.1 770 8.6 780 8.3 790 8.8 800 8.0 810 6.8 820 6.2 830 7.0 840 8.1 850 8.3 860 9.5 870 7.5 880 8.7 890 9.7 900 10.7 910 10.7 920 13.4 930 13.5 940 13.4 950 14.1 960 14.0 970 14.4 980 15.9 990 15.0 1000 15.0 1010 17.4 1020 16.8 1030 17.9 1040 18.0 1050 15.6 1060 16.6 1070 15.7 1080 14.9 1090 15.7 1100 14.9 1110 14.8 1120 14.4 1130 13.8 1140 13.2 1150 12.5 1160 11.8 1170 12.2 1180 12.2 1190 13.1 1200 13.3 1210 11.5 1220 11.4 1230 10.6 1240 10.7 1250 8.8 1260 10.1 1270 10.3 1280 10.2 1290 11.0 1300 9.0 1310 9.6 1320 10.0 1330 11.1 1340 10.1 1350 9.8 1360 10.4 1370 12.2 1380 11.4 1390 11.1 1400 10.3V0Z'/%3E%3C/svg%3E")}
+[data-theme="light"]{--paper:#e2cda3;--paper-fg:#2a190d}
+
+/* ---------- night: tokens ---------- */
+.night,.over:not(.peek) .bar{--bg:#141214;--bg2:#292426;--card:#1a1719;--fg:#efe3c8;--mut:#cbbfae;--bd:#6a5d54;--acc:#e7a58b;--acc2:#efe3c8;--acc-t:#f2bba5;--on-acc:#141214}
+[data-theme="light"] .night,[data-theme="light"].over:not(.peek) .bar{--bg:#242022;--bg2:#3a3334;--card:#2a2527;--fg:#f3e6c8;--mut:#d8ccba;--bd:#7d6e64;--on-acc:#242022}
+.night,.over .bar{--sky-top:#0c0b0d;--sky-low:#332c2b}
+.night{color:var(--fg);background:linear-gradient(var(--sky-top),var(--sky-low) 72%)}
+[data-theme="light"] .night,[data-theme="light"].over .bar{--sky-top:#1b191d;--sky-low:#564a45}
+#main section.night{padding:0}
+#main section:is(.night,.band)::before{display:none}
+.night-in{position:relative;height:100svh;min-height:540px;overflow:clip}
+.nt-sky,.nt-land{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
+.lit :is(.nt-sky,.nt-land){opacity:1}
+.nt-land{pointer-events:none}
+html:is(.flat,:not(.js)) .night-in{background:url(../img/castle.webp) 62% 0/cover}
+
+/* the header lies on the sky until the paper reaches it (js/fx.js) */
+.bar{transition:background-color .3s,border-color .3s}
+.over:not(.peek) .bar{background:linear-gradient(color-mix(in srgb,var(--sky-top) 88%,transparent) 55%,transparent) no-repeat;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.over:not(.peek) #deploy-bar{background:#f3e6c8}
+
+/* ---------- the opening ---------- */
+#top{z-index:1;height:200svh;margin-top:calc(var(--bar-h)*-1 - 1px)}
+#top .night-in{position:sticky;top:0}
+.night h1{position:absolute;inset:calc(var(--bar-h) + 1.6svh) 0 auto;font:700 min(13.9vw,25svh)/1 var(--plate);letter-spacing:-.01em;word-spacing:.06em;text-align:center;white-space:nowrap;color:var(--fg);pointer-events:none}
+.night h1 em{display:inline-block;padding:.02em .04em .2em}
+.night-tx{position:absolute;left:max(var(--s6),calc(50% - 588px));bottom:clamp(20px,4.2svh,44px);z-index:2;isolation:isolate}
+#top .night-tx::before{content:"";position:absolute;inset:-70px -100vw -60px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--sky-top) 82%,transparent) 48%)}
+.night .h-say{max-width:none;margin:0 0 6px;font:600 clamp(1.65rem,3.3vw,3rem)/1.08 var(--news);letter-spacing:-.025em}
+.night .btn{color:var(--fg)}.night .btn:hover{color:var(--acc-t)}
+.night .btn.p{background:var(--fg);color:var(--bg)}.night .btn.p:hover{background:var(--acc);color:var(--on-acc)}
+.nt-hint{margin-top:8px;font:.85rem/1.4 var(--label);color:var(--mut)}
+.nt-hint .touch,html:is(.flat,:not(.js)) .nt-hint{display:none}
+@media (hover:none){.nt-hint .touch{display:inline}.nt-hint .fine{display:none}}
+@media (prefers-reduced-motion:reduce){.nt-hint{display:none}}
+@media (max-width:760px){
+  .night-tx{left:var(--s4);right:var(--s4)}
+  #top .ctas{display:flex;gap:2px var(--s5);margin:0}
+  #top .ctas .btn.p{flex:1 0 100%}
+  .night h1{font-size:min(14.4vw,22svh)}
+  /* the wand waits in the corner here, clear of the links */
+  #wand{transition:bottom .3s var(--ease)}
+  .plate #wand{bottom:18px}
+  .plate #wand span{animation:none}
+  .nt-hint{padding-right:64px}
+}
+
+/* ---------- the paper that slides over it ---------- */
+.page{position:relative;z-index:3;overflow-x:clip;margin-top:-98svh;background:var(--fold-v),var(--fold-h) 0 0/100% 1100px,var(--grain),var(--paper);box-shadow:inset clamp(30px,6vw,90px) 0 clamp(40px,8vw,120px) calc(clamp(30px,6vw,90px)*-1) var(--edge),inset calc(clamp(30px,6vw,90px)*-1) 0 clamp(40px,8vw,120px) calc(clamp(30px,6vw,90px)*-1) var(--edge)}
+.page::before,.page::after,.band-bg i{content:"";position:absolute;left:0;right:0;height:26px;background:var(--grain),var(--paper);-webkit-mask:var(--tear) 0 0/1400px 26px repeat-x;mask:var(--tear) 0 0/1400px 26px repeat-x;pointer-events:none}
+.page::before{bottom:calc(100% - 1px);scale:1 -1}
+.page::after{top:calc(100% - 1px)}
+#main .front{padding-top:clamp(20px,3vw,40px)}
+@media (max-width:999px){.front .me{margin-top:var(--s7)}}
+@media (min-width:480px) and (max-width:719px){.front .me{max-width:380px;margin-inline:auto}}
+@media (min-width:720px) and (max-width:999px){
+  #main .front{grid-template-columns:minmax(0,1fr) minmax(250px,36%);column-gap:var(--gut)}
+  .front>*{grid-column:1/-1}
+  .front>:is(.story,.stats){grid-column:1}
+  .front>.stats{align-self:end}
+  .front>.me{grid-column:2;grid-row:2/span 2;margin-top:var(--s6)}
+}
+.front .story{padding-top:var(--s6)}
+.front .lead{max-width:none;margin:0;font-size:clamp(1.45rem,2.75vw,2.45rem);font-weight:500;line-height:1.24;letter-spacing:-.018em;text-wrap:pretty}
+@media (min-width:720px) and (max-width:999px){.front .lead{font-size:clamp(1.55rem,3.7vw,2.2rem)}}
+
+/* ---------- things you can turn ---------- */
+.relic{display:block;position:relative;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.relic:active{cursor:grabbing}
+.relic-cv,.stair-cv{position:absolute;inset:0;width:100%;height:100%}
+html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
+.js:not(.flat) .tile-vz>svg.draw{display:none}
+.stats .relic{height:clamp(120px,13vw,176px);margin:0 0 6px}
+@media (min-width:600px){.stats div{align-content:start}}
+.relic.wide{height:clamp(130px,15vw,200px);margin-top:var(--s5)}
+.js:not(.flat) .job-trail{display:none}
+@media (min-width:860px){.about>p:not(.sh){grid-row:4}.about>.relic.wide{grid-column:1;grid-row:5}.about>.facts{grid-row:4/span 2}}
+.relic.pic{width:100%;border:1px solid var(--fg);outline:1px solid var(--fg);outline-offset:3px;overflow:hidden}
+.tile:not(.t-full) .tile-vz .relic{height:100%;min-height:270px}
+.t-full .tile-vz .relic{height:100%;min-height:330px}
+.t-hero .tile-vz .relic{flex:1 1 300px;min-height:300px}
+.cred .relic{flex:none;width:clamp(120px,17cqi,190px);height:clamp(120px,16cqi,176px)}
+@container (min-width:640px){.tile:not(.t-full) .tile-vz{height:310px}}
+@media (max-width:599px){.stats div{display:grid;grid-template-columns:120px 1fr;align-items:center;column-gap:var(--s4)}.stats .relic{grid-row:1/3;margin:0}.stats b{align-self:end}.stats div{align-content:center}}
+
+/* ---------- coloured rooms between the paper ---------- */
+.band{isolation:isolate;color:var(--fg)}
+#main .band{padding:clamp(76px,8.5vw,128px) 0}
+.band-bg{position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:repeating-linear-gradient(0deg,rgb(0 0 0 / .2) 0 1px,transparent 1px 4px),var(--bg)}
+.band-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 45%,var(--bg) 35%,transparent)}
+.band-bg i:first-child{top:-1px}
+.band-bg i:last-child{bottom:-1px;rotate:180deg}
+.band.red{--bg:#3a0e10;--bg2:#541a1b;--card:#3a0e10;--fg:#f3e2c6;--mut:#dcbda7;--bd:#80403a;--acc:#eda288;--acc2:#f3e2c6;--acc-t:#f3b199;--on-acc:#3a0e10;--warn:#eec48a}
+.band.oak{--bg:#392417;--bg2:#523724;--card:#392417;--fg:#f3e4c9;--mut:#dcc6a8;--bd:#80624a;--acc:#eda288;--acc2:#f3e4c9;--acc-t:#f3b89f;--on-acc:#392417;--warn:#eec48a}
+[data-theme="dark"] .band.red{--bg:#2a090b}
+[data-theme="dark"] .band.oak{--bg:#2d1b10}
+
+/* the hall: full width, its landings stand over the job columns */
+.stair{position:relative;height:clamp(300px,37.5vw,486px);margin:var(--s5) calc(50% - 50vw) 0;cursor:pointer}
+@container run (max-width:819.98px){.stair{height:min(96vw,400px)}.js:not(.flat) .run .jobs{padding-left:0}}
+@media (min-width:620px){@container run (max-width:819.98px){.stair{height:39vw}}}
+.band .run{overflow:visible}
+@container run (min-width:820px){.js:not(.flat) .run .jobs{padding-top:var(--s4)}}
+
+/* the cupboard */
+.pods{position:relative;margin-inline:calc(var(--gut)/-2);gap:var(--s6) 0}
+.pod,.pod:hover{position:relative;padding:0 calc(var(--gut)/2) var(--s5);border:0}
+.flask{display:block;position:relative;width:calc(100% + var(--gut));height:clamp(210px,24cqi,290px);margin:0 calc(var(--gut)/-2) var(--s4);padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y}
+.pod header{margin-bottom:10px}
+.pod h3{font-size:1.6rem}
+.js:not(.flat) .pod .tags li{color:var(--mut);background:linear-gradient(var(--liq,var(--acc)),var(--liq,var(--acc))) 0 100%/0 4px no-repeat;transition:background-size .5s var(--ease),color .4s}
+.js:not(.flat) .pod .tags li.wet{color:var(--fg);background-size:100% 4px}
+.js .pod .tag-btn{color:inherit;text-decoration-color:transparent}
+.js .pod .tag-btn[aria-pressed="true"]{padding-inline:8px;background:var(--fg);color:var(--bg)}
+.drop{position:absolute;left:-6px;top:-9px;z-index:4;width:12px;height:18px;border-radius:50% 50% 50% 50%/68% 68% 32% 32%;border:1px solid var(--fg);background:var(--liq);pointer-events:none}
+.doors{position:absolute;inset:-14px 0 0;z-index:6;display:flex;perspective:2200px;pointer-events:none}
+.doors canvas{width:50%;height:100%;transform-origin:0 50%;transition:transform 1.7s cubic-bezier(.6,0,.25,1),opacity .3s 1.5s}
+.doors canvas+canvas{transform-origin:100% 50%}
+.doors.open canvas{transform:rotateY(-108deg);opacity:0}
+.doors.open canvas+canvas{transform:rotateY(108deg)}
+.creds{margin-top:var(--s5)}
+
+/* ---------- contact: a letter in front of the castle ---------- */
+#main .contact{margin:0;border:0;outline:0;text-align:left}
+#main .contact{--bg:#141214;--fg:#efe3c8;--mut:#cbbfae;background:linear-gradient(var(--sky-top),var(--sky-low) 72%)}
+[data-theme="light"] #main .contact{--bg:#242022;--fg:#f3e6c8}
+.contact .night-in{display:grid;align-items:center;padding:60px max(var(--s6),calc(50% - 588px)) 40px}
+#main .contact .night-tx{--bg:#e2cda3;--bg2:#d3ba8a;--fg:#2a190d;--mut:#573d25;--bd:#b3966a;--acc:#85190f;--acc-t:#85190f;--on-acc:#f6e8cb;position:relative;left:auto;right:auto;bottom:auto;width:min(620px,100%);padding:44px clamp(22px,4vw,52px) 40px;rotate:-1.4deg;color:var(--fg)}
+.contact .night-tx::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);box-shadow:inset 0 0 70px rgb(110 66 22 / .38);clip-path:polygon(0 1.2%,7% .2%,16% 1.4%,28% .4%,41% 1.3%,55% 0,68% 1.2%,81% .2%,92% 1.4%,100% .6%,99.2% 14%,100% 29%,99% 46%,99.9% 62%,99.1% 79%,100% 99%,90% 99.4%,78% 98.4%,64% 100%,51% 98.8%,37% 99.8%,23% 98.6%,11% 100%,.4% 98.8%,1% 82%,0 66%,.9% 48%,.1% 31%,1% 15%)}
+.contact h2{margin-bottom:var(--s3);font-size:clamp(2.6rem,6.4vw,5.2rem)}
+.contact .night-tx>p:not(.sh){margin-bottom:12px;font-size:1.1rem}
+.contact .btn{margin:0 var(--s5) 0 0}
+.contact .sh{justify-content:flex-start}
+.contact .letter{margin:0 0 var(--s4)}
+.contact .night-tx .btn.p{background:var(--fg);color:var(--bg)}.contact .night-tx .btn.p:hover{background:var(--acc);color:var(--on-acc)}
+.contact .night-tx .btn:not(.p):hover{color:var(--acc-t)}
+html:not(.peek) footer{border:0;background:#0c0b0d;color:#cbbfae}
+[data-theme="light"]:not(.peek) footer{background:#1b191d;color:#d8ccba}
+@media (max-width:640px){html:not(.peek) footer{padding-inline:var(--s4) 80px;text-align:left}} /* clear of the round buttons */
+
+/* the floating buttons lie on paper and on dark scenes, so their focus ring carries both tones */
+:is(#wand,#totop):focus-visible{outline:2px solid var(--fg);outline-offset:3px;box-shadow:0 0 0 8px var(--bg)}
+
+/* the spell's name is cut out of paper, so it reads on every scene */
+.wand-word{-webkit-text-stroke:.09em var(--bg);paint-order:stroke fill;text-shadow:none}
+.wand-word.small{-webkit-text-stroke-width:.4em}
+
+@media (prefers-reduced-motion:no-preference){
+  .intro .night h1 em{-webkit-mask:linear-gradient(100deg,#000 45%,transparent 55%) 100% 0/250% 100%;mask:linear-gradient(100deg,#000 45%,transparent 55%) 100% 0/250% 100%;animation:write 1.7s cubic-bezier(.5,0,.3,1) calc(var(--d) + .1s) both}
+  .intro #top .night-tx{animation:rise .9s var(--ease) calc(var(--d) + 1.1s) both}
+}
+
+/* ---------- the cell: iron and stone drawn by js/scenes/cell.js over the untouched photo ---------- */
+.forged .me-f{overflow:visible;border-color:#17120e;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.me-in{overflow:hidden}
+.me-in canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(2.6px);opacity:0}
+.forged .me-in canvas{opacity:1}
+.forged.me img{transition:none}
+.cell-cv{position:absolute;z-index:2;max-width:none;pointer-events:none}
+.forged .bars{display:none}
+.forged .me-f::after{display:none}
+.forged .me-f{animation:none}
+.forged .w-h span{transition-delay:.9s} /* the headline waits for the door */
+.forged.free .w-h span{transition-delay:1.7s}
+@media (prefers-reduced-motion:reduce){.forged.me .w-h span{transition-delay:0s}}

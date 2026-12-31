@@ -19,12 +19,13 @@
 <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/unifraktur-cook-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=23">
-<script>document.documentElement.classList.add('js','intro');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;if(!location.hash&&!sessionStorage.getItem('unfolded')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('unfolded','1');document.documentElement.classList.add('map-in','late')}}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=24">
+<link rel="stylesheet" href="css/scenes.css?v=1">
+<script>document.documentElement.classList.add('js','intro','over','plate');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}(function(c){if(location.hash||(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward')return;c.remove('intro');c.add('map-in','shut');setTimeout(function(){if(!c.contains('ready')){c.remove('map-in','shut');c.add('intro')}},8000)})(document.documentElement.classList)</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="fold" aria-hidden="true"><div class="sheet"><i style="--n:0;--s:1"></i><i style="--n:1;--s:-1"></i><i style="--n:2;--s:1"></i><i style="--n:3;--s:-1"></i></div></div>
+<div class="fold" data-theme="light" onclick="this.dataset.tap=1"><div class="sheet" aria-hidden="true"><i style="--n:0;--s:1"><b><span class="face"><span class="cv-n">Sivnarayan<br>Pal</span><span class="cv-a"></span><svg class="cv-p" viewBox="0 0 200 200"><use href="#i-print" style="--i:0" transform="translate(38 176) rotate(38) scale(.95 .95)"/><use href="#i-print" style="--i:1" transform="translate(58 158) rotate(40) scale(-.95 .95)"/><use href="#i-print" style="--i:2" transform="translate(66 136) rotate(30) scale(.95 .95)"/><use href="#i-print" style="--i:3" transform="translate(84 122) rotate(26) scale(-.95 .95)"/><use href="#i-print" style="--i:4" transform="translate(86 99) rotate(14) scale(.95 .95)"/><use href="#i-print" style="--i:5" transform="translate(103 84) rotate(10) scale(-.95 .95)"/><use href="#i-print" style="--i:6" transform="translate(98 60) rotate(2) scale(.95 .95)"/><use href="#i-print" style="--i:7" transform="translate(113 44) rotate(-4) scale(-.95 .95)"/><use href="#i-print" style="--i:8" transform="translate(103 22) rotate(-8) scale(.95 .95)"/></svg><span class="cv-r">Software Engineer</span></span></b><u></u></i><i style="--n:1;--s:-1"><b></b><u></u></i><i style="--n:2;--s:1"><b></b><u></u></i><i style="--n:3;--s:-1"><b></b><u></u></i></div><button id="unfold" type="button">Tap to open<span class="sr"> the map</span></button></div>
 
 <header class="bar"><div class="wrap">
   <a class="logo" href="#top">Sivnarayan <b>Pal</b></a>
@@ -41,20 +42,32 @@
 </div></header>
 
 <main id="main">
+
+<section class="night" id="top" aria-label="Introduction">
+  <div class="night-in">
+    <canvas class="nt-sky" aria-hidden="true"></canvas>
+    <h1><em>Sivnarayan Pal</em></h1>
+    <canvas class="nt-land" aria-hidden="true"></canvas>
+    <div class="night-tx">
+      <p class="h-say">I ship backend and GenAI services.</p>
+      <div class="ctas">
+        <a class="btn p" href="resume.pdf">Download résumé</a>
+        <a class="btn" href="#pipeline">Climb the stairs</a>
+        <a class="btn" href="https://www.linkedin.com/in/sivnarayan-pal-806a7a211/">LinkedIn</a>
+        <a class="btn" href="https://github.com/shivking100">GitHub</a>
+      </div>
+      <p class="nt-hint"><span class="fine">Steer the broom with your pointer</span><span class="touch">Tap the sky to steer the broom</span> and catch the winged key.</p>
+    </div>
+  </div>
+</section>
+
+<div class="page">
 <div class="wrap">
 
-<section class="hero" id="top">
-  <h1><em>Sivnarayan Pal</em></h1>
+<section class="hero front" id="front" aria-label="Front page">
   <div class="rail"><span>Hyderabad, India</span><span id="folio-date">Software Engineer</span><span class="badge"><i class="dot"></i>Open to work</span></div>
   <div class="story">
-  <p class="h-say">I ship backend and GenAI services.</p>
   <p class="lead">Software Engineer II at HighRadius, Hyderabad. I build Java and Spring Boot services on Kubernetes, and AI tools for the B2B accounts-receivable platform that enterprise finance teams use.</p>
-  <div class="ctas">
-    <a class="btn p" href="resume.pdf">Download résumé</a>
-    <a class="btn" href="#pipeline">Follow the footprints</a>
-    <a class="btn" href="https://www.linkedin.com/in/sivnarayan-pal-806a7a211/">LinkedIn</a>
-    <a class="btn" href="https://github.com/shivking100">GitHub</a>
-  </div>
   </div>
   <figure class="me" id="me">
     <p class="w-h" role="img" aria-label="Wanted"><span class="held">Wanted</span><span class="free">Released</span></p>
@@ -64,12 +77,12 @@
     <button class="btn" id="cell" type="button">Open the cell</button>
   </figure>
   <div class="stats">
-    <div><b>5 yrs</b>at HighRadius</div>
-    <div><b>~25%</b>faster client implementations</div>
-    <div><b>Beta</b>FreedaGPT in production</div>
+    <div><span class="relic" data-relic="hourglass"></span><b>5 yrs</b>at HighRadius</div>
+    <div><span class="relic" data-relic="broom"></span><b>~25%</b>faster client implementations</div>
+    <div><span class="relic" data-relic="flask"></span><b>Beta</b>FreedaGPT in production</div>
   </div>
   <nav class="plan" aria-label="Map of this site">
-    <div class="plan-top"><p>Find your way around</p><button id="refold" type="button">Unfold it again</button></div>
+    <div class="plan-top"><p>Find your way around</p><button id="refold" type="button">Close the map</button></div>
 <svg class="draw wide" viewBox="30 24 1145 446" data-axis="x" data-line="270" role="group" aria-label="Floor plan of this site">
 <path class="l" pathLength="1" style="--i:30" d="M269.9 230.2L330 230"/><path class="l" pathLength="1" style="--i:31" d="M649.6 229.8L710 230"/><path class="l" pathLength="1" style="--i:32" d="M919.9 230.1L1032 230"/><path class="l" pathLength="1" style="--i:33" d="M1098.2 229.8L1160 230"/><path class="l" pathLength="1" style="--i:34" d="M650.3 309.7L740 310"/><path class="l" pathLength="1" style="--i:35" d="M1010.2 309.8L1085.6 309L1160 310"/><path class="l" pathLength="1" style="--i:36" d="M1159.6 230.3L1160 310"/><path class="a" pathLength="1" style="--i:37" d="M40.4 229.6L40 310"/><path class="l" pathLength="1" style="--i:38" d="M1112.5 235.7L1112 304"/><path class="l" pathLength="1" style="--i:38" d="M1121.2 235.6L1121 304"/><path class="l" pathLength="1" style="--i:38" d="M1129.9 235.6L1130 304"/><path class="l" pathLength="1" style="--i:38" d="M1139.4 235.9L1139 304"/><path class="l" pathLength="1" style="--i:38" d="M1147.7 235.9L1148 304"/><path class="l" pathLength="1" style="--i:38" d="M1138 396L1137.5 401.9L1136.1 407.7L1133.9 413.3L1130.7 418.3L1126.9 422.9L1122.3 426.7L1117.3 429.9L1111.7 432.1L1105.9 433.5L1100 434L1094.1 433.5L1088.3 432.1L1082.7 429.9L1077.7 426.7L1073.1 422.9L1069.3 418.3L1066.1 413.3L1063.9 407.7L1062.5 401.9L1062 396L1062.5 390.1L1063.9 384.3L1066.1 378.7L1069.3 373.7L1073.1 369.1L1077.7 365.3L1082.7 362.1L1088.3 359.9L1094.1 358.5L1100 358L1105.9 358.5L1111.7 359.9L1117.3 362.1L1122.3 365.3L1126.9 369.1L1130.7 373.7L1133.9 378.7L1136.1 384.3L1137.5 390.1L1138 396"/><path class="l" pathLength="1" style="--i:38" d="M1131.2 396L1130.8 400.9L1129.6 405.6L1127.8 410.1L1125.2 414.3L1122 418L1118.3 421.2L1114.1 423.8L1109.6 425.6L1104.9 426.8L1100 427.2L1095.1 426.8L1090.4 425.6L1085.9 423.8L1081.7 421.2L1078 418L1074.8 414.3L1072.2 410.1L1070.4 405.6L1069.2 400.9L1068.8 396L1069.2 391.1L1070.4 386.4L1072.2 381.9L1074.8 377.7L1078 374L1081.7 370.8L1085.9 368.2L1090.4 366.4L1095.1 365.2L1100 364.8L1104.9 365.2L1109.6 366.4L1114.1 368.2L1118.3 370.8L1122 374L1125.2 377.7L1127.8 381.9L1129.6 386.4L1130.8 391.1L1131.2 396"/><path class="a" pathLength="1" style="--i:38" d="M1106.5 395.9L1100.1 348.6L1093.2 396"/><path class="l" pathLength="1" style="--i:38" d="M1100.2 402.7L1147.7 396.3L1100 389.2"/><path class="l" pathLength="1" style="--i:38" d="M1092.8 395.8L1099.6 443.5L1106.8 396"/><path class="l" pathLength="1" style="--i:38" d="M1100 389L1052.5 396.3L1100 402.8"/>
 <a class="room" href="#about" data-at="215,200"><rect class="fl" x="40" y="60" width="230" height="170"/><path class="l" pathLength="1" style="--i:0" d="M234 230.1L270.4 230L270 145.2L269.7 60L193.6 60.6L115.8 59.6L39.6 60.3L40.4 144L40.5 230.5L118.3 230.3L196 230"/><path class="l" pathLength="1" style="--i:1" d="M233.7 222.5L263 222.6L262.3 144.4L262.5 67L190.9 67.8L119 67.3L47 67.2L46.9 144.5L47.5 223.5L122.2 223.5L196 223"/><path class="l" pathLength="1" style="--i:2" d="M195.8 229.7L196 223"/><path class="l" pathLength="1" style="--i:2" d="M233.8 229.6L234 223"/><path class="l" pathLength="1" style="--i:2" d="M70.3 164.9L140.3 164.9L140.5 197.3L69.5 196.7L70 165"/><path class="l" pathLength="1" style="--i:3" d="M113 212L112.9 213.3L112.6 214.5L112.1 215.6L111.5 216.7L110.7 217.7L109.7 218.5L108.6 219.1L107.5 219.6L106.3 219.9L105 220L103.7 219.9L102.5 219.6L101.4 219.1L100.3 218.5L99.3 217.7L98.5 216.7L97.9 215.6L97.4 214.5L97.1 213.3L97 212L97.1 210.7L97.4 209.5L97.9 208.4L98.5 207.3L99.3 206.3L100.3 205.5L101.4 204.9L102.5 204.4L103.7 204.1L105 204L106.3 204.1L107.5 204.4L108.6 204.9L109.7 205.5L110.7 206.3L111.5 207.3L112.1 208.4L112.6 209.5L112.9 210.7L113 212"/><text x="142" y="130">About</text></a>
@@ -113,6 +126,7 @@
   <p class="sh">about</p>
   <h2>What I do</h2>
   <p>I work on HighRadius's accounts-receivable platform. Right now I integrate acquired products into it: I learn each acquired stack, release its services on Kubernetes, and build internal AI tools that help engineers and support teams get up to speed. Before that, I took FreedaGPT from concept to a limited production beta, and replaced manual validation work with Java, Python and Spring Boot jobs on Google Cloud.</p>
+  <span class="relic wide" data-relic="wand"></span>
   <dl class="facts">
     <div><dt>Now</dt><dd>Software Engineer II, HighRadius</dd></div>
     <div><dt>Base</dt><dd>Hyderabad, India</dd></div>
@@ -121,7 +135,8 @@
   </dl>
 </section>
 
-<section id="pipeline" aria-labelledby="exp-h">
+<section id="pipeline" class="band red" aria-labelledby="exp-h">
+  <div class="band-bg" aria-hidden="true"><i></i><i></i></div>
   <p class="sh">experience</p>
   <h2 id="exp-h">The making of a wizard</h2>
   <div class="run reveal" id="run">
@@ -131,6 +146,7 @@
       <p class="run-meta">5 posts · 4 mastered · 1 under way · since Jun 2021</p>
       <button class="rerun" id="rerun" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.500 3c0 5.500 3.500 6 4.500 9 1-3 4.500-3.500 4.500-9M7.500 21c0-5.500 3.500-6 4.500-9 1 3 4.500 3.500 4.500 9M10 18.200h4"/></svg>Turn back time</button>
     </div>
+    <div class="stair" aria-hidden="true"></div>
     <div class="jobs">
       <div class="job" data-status="success">
         <button class="node" type="button" id="job-1" aria-expanded="true" aria-controls="log-1">
@@ -231,6 +247,7 @@
         <div class="tile-b"><p>Took it from concept to a limited production beta for customers and internal users. RAG keeps each answer grounded in product and customer context.</p><ul class="chips" role="list"><li>Vertex AI</li><li>RAG</li><li>Vector DB</li><li>Java</li><li>Python</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="orb"></span>
         <svg class="draw" viewBox="0 0 640 220" aria-hidden="true"><path class="l" pathLength="1" style="--i:0" d="M20 200H620"/><path class="l" pathLength="1" style="--i:0" d="M20 200V20"/><path class="l" pathLength="1" style="--i:1" d="M60 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M100 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M140 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M180 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M220 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M260 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M300 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M340 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M380 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M420 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M460 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M500 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M540 200v-6"/><path class="l" pathLength="1" style="--i:1" d="M580 200v-6"/><circle class="d" cx="557.6" cy="101.6" r="2.4"/><circle class="d" cx="143.4" cy="108.9" r="2.4"/><circle class="d" cx="392.7" cy="153.3" r="2.4"/><circle class="d" cx="92.7" cy="75.9" r="2.4"/><circle class="d" cx="90.8" cy="155.9" r="2.4"/><circle class="d" cx="428.3" cy="34.6" r="2.4"/><circle class="d" cx="590.0" cy="180.4" r="2.4"/><circle class="d" cx="406.2" cy="125.3" r="2.4"/><circle class="d" cx="128.2" cy="30.4" r="2.4"/><circle class="d" cx="335.9" cy="37.4" r="2.4"/><circle class="d" cx="146.5" cy="66.2" r="2.4"/><circle class="d" cx="56.8" cy="101.3" r="2.4"/><circle class="d" cx="201.9" cy="39.1" r="2.4"/><circle class="d" cx="576.5" cy="161.9" r="2.4"/><circle class="d" cx="40.3" cy="61.1" r="2.4"/><circle class="d" cx="589.0" cy="90.8" r="2.4"/><circle class="d" cx="80.9" cy="127.5" r="2.4"/><circle class="d" cx="96.6" cy="37.5" r="2.4"/><circle class="d" cx="486.3" cy="56.1" r="2.4"/><circle class="d" cx="353.2" cy="98.7" r="2.4"/><circle class="d" cx="146.8" cy="143.6" r="2.4"/><circle class="d" cx="113.3" cy="129.7" r="2.4"/><circle class="d" cx="105.2" cy="94.5" r="2.4"/><circle class="d" cx="158.0" cy="90.3" r="2.4"/><circle class="d" cx="96.2" cy="184.3" r="2.4"/><circle class="d" cx="577.1" cy="104.4" r="2.4"/><circle class="d" cx="361.8" cy="164.9" r="2.4"/><circle class="d" cx="548.7" cy="157.2" r="2.4"/><circle class="d" cx="179.7" cy="58.0" r="2.4"/><circle class="d" cx="454.1" cy="176.6" r="2.4"/><circle class="d" cx="150.1" cy="178.1" r="2.4"/><circle class="d" cx="61.7" cy="180.1" r="2.4"/><circle class="d" cx="374.0" cy="74.4" r="2.4"/><circle class="d" cx="78.5" cy="64.1" r="2.4"/><circle class="d" cx="553.7" cy="60.2" r="2.4"/><circle class="d" cx="289.6" cy="37.6" r="2.4"/><circle class="d" cx="138.7" cy="86.3" r="2.4"/><circle class="d" cx="360.4" cy="48.8" r="2.4"/><circle class="d" cx="589.1" cy="131.8" r="2.4"/><circle class="d" cx="427.1" cy="120.3" r="2.4"/><circle class="d" cx="432.5" cy="180.1" r="2.4"/><circle class="d" cx="51.9" cy="128.5" r="2.4"/><circle class="d" cx="452.8" cy="139.2" r="2.4"/><circle class="d" cx="484.2" cy="172.6" r="2.4"/><circle class="d" cx="390.0" cy="88.4" r="2.4"/><circle class="d" cx="366.3" cy="124.2" r="2.4"/><circle class="l" pathLength="1" style="--i:1" cx="250.0" cy="112.0" r="40"/><circle class="l" pathLength="1" style="--i:2" cx="250.0" cy="112.0" r="74"/><path class="a" pathLength="1" style="--i:3" d="M250 112L214 70"/><circle class="ad" cx="214.0" cy="70.0" r="4.5"/><path class="a" pathLength="1" style="--i:3" d="M250 112L306 84"/><circle class="ad" cx="306.0" cy="84.0" r="4.5"/><path class="a" pathLength="1" style="--i:3" d="M250 112L286 158"/><circle class="ad" cx="286.0" cy="158.0" r="4.5"/><path class="a" pathLength="1" style="--i:4" d="M324 112H452M442 104l10 8-10 8"/><path class="a" pathLength="1" style="--i:5" d="M466 78h68v68h-68z"/><path class="l" pathLength="1" style="--i:6" d="M480 98h40M480 112h40M480 126h24"/><circle class="ad" cx="250.0" cy="112.0" r="6"/></svg>
       <div class="rag" role="img" aria-label="Flow: question, vector search, Vertex AI, grounded answer"><span class="n">question</span><span class="a">→</span><span class="n">vector search</span><span class="a">→</span><span class="n">Vertex AI</span><span class="a">→</span><span class="n">grounded answer</span></div>
       <form class="ask" id="ask" autocomplete="off">
@@ -252,6 +269,7 @@
         <div class="tile-b"><p>Checks each reported issue and opens the ticket with the analysis already attached.</p><ul class="chips" role="list"><li>GenAI</li><li>Automation</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="quill"></span>
         <svg class="draw" viewBox="0 0 380 280" aria-hidden="true"><path class="l" pathLength="1" style="--i:0" d="M50 78h230v44a18 18 0 0 0 0 36v44H50v-44a18 18 0 0 0 0-36z"/><path class="l" pathLength="1" style="--i:1" d="M112 78v124"/><path class="l" pathLength="1" style="--i:2" d="M130 108h96M130 128h72M130 148h104M130 168h56"/><path class="l" pathLength="1" style="--i:2" d="M80 100v80"/><g class="mv mv-search"><circle class="a" pathLength="1" style="--i:3" cx="262.0" cy="176.0" r="46"/><path class="a" pathLength="1" style="--i:4" d="M295 209l44 44"/><path class="a" pathLength="1" style="--i:5" d="M241 177l15 15 28-32"/></g></svg>
       </div>
     </article>
@@ -263,6 +281,7 @@
         <div class="tile-b"><p>Java, Python and Spring Boot jobs on GCP that replaced manual validation, with JUnit regression coverage.</p><ul class="chips" role="list"><li>Spring Boot</li><li>GCP</li><li>JUnit</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="cauldron"></span>
         <svg class="draw" viewBox="0 0 380 280" aria-hidden="true"><circle class="l" pathLength="1" style="--i:0" cx="190.0" cy="140.0" r="104"/><circle class="l" pathLength="1" style="--i:1" cx="190.0" cy="140.0" r="84"/><path class="l" pathLength="1" style="--i:1" d="M190.0 56.0L190.0 36.0"/><path class="l" pathLength="1" style="--i:1" d="M199.6 48.5L200.9 36.6"/><path class="l" pathLength="1" style="--i:1" d="M209.1 50.0L211.6 38.3"/><path class="l" pathLength="1" style="--i:1" d="M218.4 52.5L222.1 41.1"/><path class="l" pathLength="1" style="--i:1" d="M227.4 56.0L232.3 45.0"/><path class="l" pathLength="1" style="--i:1" d="M232.0 67.3L242.0 49.9"/><path class="l" pathLength="1" style="--i:1" d="M244.1 65.6L251.1 55.9"/><path class="l" pathLength="1" style="--i:1" d="M251.6 71.6L259.6 62.7"/><path class="l" pathLength="1" style="--i:1" d="M258.4 78.4L267.3 70.4"/><path class="l" pathLength="1" style="--i:1" d="M264.4 85.9L274.1 78.9"/><path class="l" pathLength="1" style="--i:1" d="M262.7 98.0L280.1 88.0"/><path class="l" pathLength="1" style="--i:1" d="M274.0 102.6L285.0 97.7"/><path class="l" pathLength="1" style="--i:1" d="M277.5 111.6L288.9 107.9"/><path class="l" pathLength="1" style="--i:1" d="M280.0 120.9L291.7 118.4"/><path class="l" pathLength="1" style="--i:1" d="M281.5 130.4L293.4 129.1"/><path class="l" pathLength="1" style="--i:1" d="M274.0 140.0L294.0 140.0"/><path class="l" pathLength="1" style="--i:1" d="M281.5 149.6L293.4 150.9"/><path class="l" pathLength="1" style="--i:1" d="M280.0 159.1L291.7 161.6"/><path class="l" pathLength="1" style="--i:1" d="M277.5 168.4L288.9 172.1"/><path class="l" pathLength="1" style="--i:1" d="M274.0 177.4L285.0 182.3"/><path class="l" pathLength="1" style="--i:1" d="M262.7 182.0L280.1 192.0"/><path class="l" pathLength="1" style="--i:1" d="M264.4 194.1L274.1 201.1"/><path class="l" pathLength="1" style="--i:1" d="M258.4 201.6L267.3 209.6"/><path class="l" pathLength="1" style="--i:1" d="M251.6 208.4L259.6 217.3"/><path class="l" pathLength="1" style="--i:1" d="M244.1 214.4L251.1 224.1"/><path class="l" pathLength="1" style="--i:1" d="M232.0 212.7L242.0 230.1"/><path class="l" pathLength="1" style="--i:1" d="M227.4 224.0L232.3 235.0"/><path class="l" pathLength="1" style="--i:1" d="M218.4 227.5L222.1 238.9"/><path class="l" pathLength="1" style="--i:1" d="M209.1 230.0L211.6 241.7"/><path class="l" pathLength="1" style="--i:1" d="M199.6 231.5L200.9 243.4"/><path class="l" pathLength="1" style="--i:1" d="M190.0 224.0L190.0 244.0"/><path class="l" pathLength="1" style="--i:1" d="M180.4 231.5L179.1 243.4"/><path class="l" pathLength="1" style="--i:1" d="M170.9 230.0L168.4 241.7"/><path class="l" pathLength="1" style="--i:1" d="M161.6 227.5L157.9 238.9"/><path class="l" pathLength="1" style="--i:1" d="M152.6 224.0L147.7 235.0"/><path class="l" pathLength="1" style="--i:1" d="M148.0 212.7L138.0 230.1"/><path class="l" pathLength="1" style="--i:1" d="M135.9 214.4L128.9 224.1"/><path class="l" pathLength="1" style="--i:1" d="M128.4 208.4L120.4 217.3"/><path class="l" pathLength="1" style="--i:1" d="M121.6 201.6L112.7 209.6"/><path class="l" pathLength="1" style="--i:1" d="M115.6 194.1L105.9 201.1"/><path class="l" pathLength="1" style="--i:1" d="M117.3 182.0L99.9 192.0"/><path class="l" pathLength="1" style="--i:1" d="M106.0 177.4L95.0 182.3"/><path class="l" pathLength="1" style="--i:1" d="M102.5 168.4L91.1 172.1"/><path class="l" pathLength="1" style="--i:1" d="M100.0 159.1L88.3 161.6"/><path class="l" pathLength="1" style="--i:1" d="M98.5 149.6L86.6 150.9"/><path class="l" pathLength="1" style="--i:1" d="M106.0 140.0L86.0 140.0"/><path class="l" pathLength="1" style="--i:1" d="M98.5 130.4L86.6 129.1"/><path class="l" pathLength="1" style="--i:1" d="M100.0 120.9L88.3 118.4"/><path class="l" pathLength="1" style="--i:1" d="M102.5 111.6L91.1 107.9"/><path class="l" pathLength="1" style="--i:1" d="M106.0 102.6L95.0 97.7"/><path class="l" pathLength="1" style="--i:1" d="M117.3 98.0L99.9 88.0"/><path class="l" pathLength="1" style="--i:1" d="M115.6 85.9L105.9 78.9"/><path class="l" pathLength="1" style="--i:1" d="M121.6 78.4L112.7 70.4"/><path class="l" pathLength="1" style="--i:1" d="M128.4 71.6L120.4 62.7"/><path class="l" pathLength="1" style="--i:1" d="M135.9 65.6L128.9 55.9"/><path class="l" pathLength="1" style="--i:1" d="M148.0 67.3L138.0 49.9"/><path class="l" pathLength="1" style="--i:1" d="M152.6 56.0L147.7 45.0"/><path class="l" pathLength="1" style="--i:1" d="M161.6 52.5L157.9 41.1"/><path class="l" pathLength="1" style="--i:1" d="M170.9 50.0L168.4 38.3"/><path class="l" pathLength="1" style="--i:1" d="M180.4 48.5L179.1 36.6"/><path class="a mv mv-min" pathLength="1" style="--i:3" d="M190 140V72"/><path class="a mv mv-hour" pathLength="1" style="--i:4" d="M190 140l44 26"/><circle class="ad" cx="190.0" cy="140.0" r="5"/><path class="l" pathLength="1" style="--i:2" d="M8 112h44v58H8zM18 128h24M18 142h24M18 156h14"/><path class="l" pathLength="1" style="--i:2" d="M328 112h44v58h-44z"/><path class="a" pathLength="1" style="--i:5" d="M338 141l9 9 16-19"/><path class="l" pathLength="1" style="--i:3" d="M58 141h22M300 141h22"/></svg>
       </div>
     </article>
@@ -274,6 +293,7 @@
         <div class="tile-b"><p>An ML model trained on past invoice and payment data, shown live on a React and Java dashboard.</p><ul class="chips" role="list"><li>ML</li><li>React</li><li>Java</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="armillary"></span>
         <svg class="draw" viewBox="0 0 640 250" aria-hidden="true"><path class="l" pathLength="1" style="--i:0" d="M30 220H620"/><path class="l" pathLength="1" style="--i:0" d="M30 220V20"/><path class="l" pathLength="1" style="--i:1" d="M50 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M70 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M90 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M110 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M130 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M150 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M170 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M190 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M210 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M230 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M250 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M270 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M290 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M310 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M330 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M350 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M370 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M390 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M410 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M430 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M450 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M470 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M490 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M510 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M530 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M550 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M570 220v-10"/><path class="l" pathLength="1" style="--i:1" d="M590 220v-5"/><path class="l" pathLength="1" style="--i:1" d="M610 220v-5"/><circle class="d" cx="52.0" cy="211.8" r="2.4"/><circle class="d" cx="61.0" cy="202.9" r="2.4"/><circle class="d" cx="70.0" cy="222.9" r="2.4"/><circle class="d" cx="79.0" cy="190.2" r="2.4"/><circle class="d" cx="88.0" cy="188.8" r="2.4"/><circle class="d" cx="97.0" cy="175.3" r="2.4"/><circle class="d" cx="106.0" cy="187.3" r="2.4"/><circle class="d" cx="115.0" cy="168.4" r="2.4"/><circle class="d" cx="124.0" cy="160.3" r="2.4"/><circle class="d" cx="133.0" cy="196.1" r="2.4"/><circle class="d" cx="142.0" cy="205.8" r="2.4"/><circle class="d" cx="151.0" cy="195.1" r="2.4"/><circle class="d" cx="160.0" cy="200.7" r="2.4"/><circle class="d" cx="169.0" cy="182.4" r="2.4"/><circle class="d" cx="178.0" cy="165.5" r="2.4"/><circle class="d" cx="187.0" cy="175.0" r="2.4"/><circle class="d" cx="196.0" cy="165.2" r="2.4"/><circle class="d" cx="205.0" cy="151.0" r="2.4"/><circle class="d" cx="214.0" cy="138.8" r="2.4"/><circle class="d" cx="223.0" cy="138.3" r="2.4"/><circle class="d" cx="232.0" cy="156.5" r="2.4"/><circle class="d" cx="241.0" cy="154.6" r="2.4"/><circle class="d" cx="250.0" cy="140.7" r="2.4"/><circle class="d" cx="259.0" cy="164.6" r="2.4"/><circle class="d" cx="268.0" cy="141.0" r="2.4"/><circle class="d" cx="277.0" cy="142.1" r="2.4"/><circle class="d" cx="286.0" cy="146.5" r="2.4"/><circle class="d" cx="295.0" cy="110.9" r="2.4"/><circle class="d" cx="304.0" cy="88.6" r="2.4"/><circle class="d" cx="313.0" cy="124.4" r="2.4"/><circle class="d" cx="322.0" cy="98.0" r="2.4"/><circle class="d" cx="331.0" cy="123.3" r="2.4"/><circle class="d" cx="340.0" cy="104.3" r="2.4"/><circle class="d" cx="349.0" cy="110.1" r="2.4"/><circle class="d" cx="358.0" cy="102.5" r="2.4"/><circle class="d" cx="367.0" cy="56.2" r="2.4"/><circle class="d" cx="376.0" cy="94.8" r="2.4"/><circle class="d" cx="385.0" cy="70.8" r="2.4"/><circle class="d" cx="394.0" cy="66.7" r="2.4"/><circle class="d" cx="403.0" cy="69.0" r="2.4"/><circle class="d" cx="412.0" cy="84.7" r="2.4"/><path class="a" pathLength="1" style="--i:2" d="M40 193.6L46 193.3L52 193.1L58 192.8L64 192.4L70 192.1L76 191.7L82 191.3L88 190.8L94 190.3L100 189.8L106 189.2L112 188.5L118 187.8L124 187.0L130 186.1L136 185.2L142 184.2L148 183.1L154 182.0L160 180.7L166 179.3L172 177.8L178 176.3L184 174.6L190 172.7L196 170.8L202 168.7L208 166.5L214 164.2L220 161.8L226 159.2L232 156.5L238 153.7L244 150.8L250 147.8L256 144.7L262 141.5L268 138.3L274 135.0L280 131.6L286 128.3L292 124.9L298 121.5L304 118.1L310 114.8L316 111.5L322 108.3L328 105.2L334 102.2L340 99.2L346 96.4L352 93.7L358 91.0L364 88.6L370 86.2L376 84.0L382 81.9L388 79.9L394 78.0L400 76.3L406 74.7L412 73.2L418 71.8L424 70.5L430 69.3"/><path class="l" pathLength="1" style="--i:4" d="M430 69.3L436 67.3L442 65.5L448 63.7L454 62.0L460 60.4L466 58.8L472 57.3L478 55.9L484 54.5L490 53.1L496 51.8L502 50.6L508 49.4L514 48.2L520 47.0L526 45.9L532 44.8L538 43.7L544 42.7L550 41.7L556 40.7L562 39.7L568 38.7L574 37.7L580 36.8L586 35.8L592 34.9L598 34.0L604 33.1L610 32.2L616 31.3"/><path class="l" pathLength="1" style="--i:4" d="M430 69.3L436 69.0L442 68.7L448 68.6L454 68.6L460 68.6L466 68.7L472 68.8L478 69.0L484 69.3L490 69.6L496 69.9L502 70.3L508 70.7L514 71.2L520 71.7L526 72.2L532 72.7L538 73.3L544 73.9L550 74.5L556 75.1L562 75.8L568 76.4L574 77.1L580 77.8L586 78.5L592 79.2L598 80.0L604 80.7L610 81.4L616 82.2"/><path class="a mv mv-pen" pathLength="1" style="--i:4" d="M430 69.3L436 68.1L442 67.1L448 66.2L454 65.3L460 64.5L466 63.7L472 63.1L478 62.4L484 61.9L490 61.3L496 60.9L502 60.4L508 60.0L514 59.7L520 59.3L526 59.0L532 58.8L538 58.5L544 58.3L550 58.1L556 57.9L562 57.7L568 57.6L574 57.4L580 57.3L586 57.2L592 57.1L598 57.0L604 56.9L610 56.8L616 56.7"/><path class="l" pathLength="1" style="--i:5" d="M520 220V24"/><circle class="a" pathLength="1" style="--i:6" cx="520.0" cy="59.3" r="9"/><circle class="ad" cx="520.0" cy="59.3" r="4"/></svg>
       </div>
     </article>
@@ -285,6 +305,7 @@
         <div class="tile-b"><p>Android app for doctor availability, appointments and patient–doctor chat, with Google sign-in and realtime data.</p><ul class="chips" role="list"><li>Android</li><li>Firebase</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="vial"></span>
         <svg class="draw" viewBox="0 0 380 280" aria-hidden="true"><path class="l" pathLength="1" style="--i:0" d="M128 16h124a16 16 0 0 1 16 16v216a16 16 0 0 1-16 16H128a16 16 0 0 1-16-16V32a16 16 0 0 1 16-16z"/><path class="l" pathLength="1" style="--i:1" d="M172 30h36"/><path class="l" pathLength="1" style="--i:2" d="M130 52h120v76H130zM130 71h120M160 52v76M190 52v76M220 52v76M130 90h120M130 109h120"/><path class="a" pathLength="1" style="--i:4" d="M192 92h26v15h-26z"/><path class="a mv mv-pen" pathLength="1" style="--i:5" d="M20 178h112l12-16 14 44 18-70 16 58 10-16h26l10-12 8 12h114"/><path class="l" pathLength="1" style="--i:3" d="M150 226h80"/></svg>
       </div>
     </article>
@@ -296,37 +317,45 @@
         <div class="tile-b"><p>Interview-prep app with a local question bank, progress tracking and bookmarks.</p><ul class="chips" role="list"><li>Android</li><li>Room</li></ul></div>
       </div>
       <div class="tile-vz ink hud">
+        <span class="relic pic" data-relic="book"></span>
         <svg class="draw" viewBox="0 0 380 280" aria-hidden="true"><path class="l" pathLength="1" style="--i:0" d="M96 34h206v150"/><path class="l" pathLength="1" style="--i:1" d="M80 50h206v150"/><path class="l" pathLength="1" style="--i:2" d="M64 66h206v150H64z"/><path class="a mv mv-mark" pathLength="1" style="--i:4" d="M226 66v52l14-11 14 11V66"/><path class="a" pathLength="1" style="--i:3" d="M84 98a17 17 0 1 1 25 15c-6 4-8 7-8 14M101 138v3"/><path class="l" pathLength="1" style="--i:3" d="M128 100h76M128 118h56M84 162h166M84 182h120"/><path class="l" pathLength="1" style="--i:2" d="M64 246h260"/><path class="a" pathLength="1" style="--i:5" d="M64 246h170"/><circle class="a" pathLength="1" style="--i:6" cx="234.0" cy="246.0" r="6"/></svg>
       </div>
     </article>
   </div>
 </section>
 
-<section id="pods" class="cq" aria-labelledby="skills-h">
+<section id="pods" class="cq band oak" aria-labelledby="skills-h">
+  <div class="band-bg" aria-hidden="true"><i></i><i></i></div>
   <p class="sh">skills</p>
   <h2 id="skills-h">The spellbook</h2>
   <div class="pods">
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the languages potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><div><h3>languages</h3><p class="pod-meta">5 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>Java</li><li>Python</li><li>JavaScript</li><li>SQL</li><li>C++</li></ul>
     </article>
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the backend potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="7" rx="2"/><rect x="3.5" y="13" width="17" height="7" rx="2"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></svg></span><div><h3>backend</h3><p class="pod-meta">6 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>Spring Boot</li><li>Spring MVC</li><li>Hibernate</li><li>JDBC</li><li>REST APIs</li><li>Servlets</li></ul>
     </article>
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the platform potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6v3.4M12 14.6V18M6.8 9l2.9 1.7M14.3 13.3l2.9 1.7M6.8 15l2.9-1.7M14.3 10.7 17.2 9"/></svg></span><div><h3>platform</h3><p class="pod-meta">5 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>Kubernetes</li><li>Argo CD</li><li>GitHub Actions</li><li>JFrog</li><li>Git</li></ul>
     </article>
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the data and cloud potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M7.5 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6.6 9.2 4.5 4.5 0 0 0 7.5 18z"/></svg></span><div><h3>data &amp; cloud</h3><p class="pod-meta">6 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>GCP</li><li>Vertex AI</li><li>RAG</li><li>Vector search</li><li>MySQL</li><li>Firebase</li></ul>
     </article>
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the frontend and mobile potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><h3>frontend &amp; mobile</h3><p class="pod-meta">7 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>React.js</li><li>Ext JS</li><li>HTML</li><li>CSS</li><li>Android (Java/Kotlin)</li><li>Room</li><li>Retrofit</li></ul>
     </article>
-    <article class="pod reveal">
+    <article class="pod">
+      <button class="flask" type="button" data-relic="pour" aria-label="Pour the practices potion"></button>
       <header><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>practices</h3><p class="pod-meta">3 spells · <span class="pod-st">Ready</span></p></div></header>
       <ul class="tags" role="list"><li>JUnit</li><li>Google Apps Script</li><li>B2B accounts receivable domain</li></ul>
     </article>
@@ -335,6 +364,7 @@
   <p class="sh sub">education &amp; certifications</p>
   <div class="creds">
     <article class="cred reveal">
+      <span class="relic" data-relic="hat"></span>
       <span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m2.5 9.5 9.5-5 9.5 5-9.5 5z"/><path d="M6.5 11.6V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.4"/><path d="M21.5 9.5V15"/></svg></span>
       <div>
         <p class="cred-k">education</p>
@@ -343,6 +373,7 @@
       </div>
     </article>
     <article class="cred reveal">
+      <span class="relic" data-relic="stone"></span>
       <span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="m8.7 13.4-1.2 7.1 4.5-2.4 4.5 2.4-1.2-7.1"/></svg></span>
       <div>
         <p class="cred-k">certifications</p>
@@ -356,17 +387,25 @@
   </div>
 </section>
 
-<section id="contact" class="contact reveal">
+</div>
+</div>
+
+<section id="contact" class="night contact" aria-labelledby="contact-h">
+  <div class="night-in">
+    <canvas class="nt-sky" aria-hidden="true"></canvas>
+    <canvas class="nt-land" aria-hidden="true"></canvas>
+  <div class="night-tx">
   <svg class="letter" viewBox="0 0 74 48" aria-hidden="true"><path d="M2 2H72V46H2Z"/><path fill="none" d="M2 46 28 24M72 46 46 24M2 2 37 30 72 2"/><circle class="seal" cx="37" cy="29" r="6.500"/></svg>
   <p class="sh">contact</p>
-  <h2>Send an owl</h2>
+  <h2 id="contact-h">Send an owl</h2>
   <p>Open to new opportunities. Press <kbd>R</kbd> to download my résumé.</p>
   <a class="btn p" href="https://www.linkedin.com/in/sivnarayan-pal-806a7a211/">Message on LinkedIn</a>
   <a class="btn" href="resume.pdf">Résumé (PDF)</a>
   <a class="btn" href="https://github.com/shivking100">GitHub</a>
+  </div>
+  </div>
 </section>
 
-</div>
 </main>
 
 <svg class="sr" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="i-print" d="M.6-11.4C3.6-11.6 5-8.4 4.6-5 4.3-2.4 3.4-.6 3.2 1.6L-2.4 2C-2.6-.6-3.6-2.6-3.7-5.4-3.8-8.8-2-11.2.6-11.4ZM-2.2 4.2 3 3.8C3.6 7.4 3.4 11.2.6 11.4-2.2 11.6-2.8 7.8-2.2 4.2Z"/></defs><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94"/></symbol></svg>
@@ -447,7 +486,7 @@
   </div>
 </dialog>
 
-<footer>© <span id="y"></span> Sivnarayan Pal · Hyderabad · try typing <code>lumos</code> or <code>nox</code></footer>
+<footer>© <span id="y"></span> Sivnarayan Pal · Hyderabad · try typing <code>lumos</code>, <code>nox</code> or <code>wipe the map</code></footer>
 <dialog class="palette" id="palette" aria-label="Command palette" closedby="any">
   <div class="pal-search">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -458,12 +497,13 @@
   <p class="pal-foot" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> run <kbd>esc</kbd> close · or ask any question</p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/main.js?v=5" defer></script>
-<script src="js/fx.js?v=8" defer></script>
-<script src="js/map.js?v=3" defer></script>
+<script src="js/main.js?v=6" defer></script>
+<script src="js/fx.js?v=9" defer></script>
+<script src="js/map.js?v=4" defer></script>
 <script src="js/music.js?v=2" defer></script>
-<script src="js/wand.js?v=1" defer></script>
-<script src="js/console.js?v=6" defer></script>
+<script src="js/wand.js?v=2" defer></script>
+<script src="js/console.js?v=7" defer></script>
 <script src="js/peek.js?v=5" defer></script>
+<script src="js/scenes/main.js?v=1" type="module"></script>
 </body>
 </html>

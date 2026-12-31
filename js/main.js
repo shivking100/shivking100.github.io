@@ -122,8 +122,11 @@
       buf = '';
       return;
     }
-    buf = (buf + e.key.toLowerCase()).slice(-5);
-    const want = buf === 'lumos' ? 'light' : buf.endsWith('nox') ? 'dark' : '';
+    if (e.key.length > 1) return; // Shift and other named keys
+    buf = (buf + e.key.toLowerCase()).slice(-12);
+    if (e.key === ' ' && /wipe( the)? $/.test(buf)) e.preventDefault(); // part of the phrase, not a scroll
+    if (buf === 'wipe the map') { buf = ''; document.dispatchEvent(new CustomEvent('map:close')); return; }
+    const want = buf.endsWith('lumos') ? 'light' : buf.endsWith('nox') ? 'dark' : '';
     if (!want) return;
     buf = '';
     if (root.dataset.theme !== want) tbtn.click();

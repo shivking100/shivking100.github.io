@@ -370,9 +370,10 @@
       [['explore', 'whoami · years · spellbook [page] · projects · scroll <project>'],
         ['ask', 'ask <question>   answers from this page only'],
         ['go', 'cd <section> · ls · accio resume|linkedin|github · contact'],
-        ['do', 'rewind · owl · lumos · nox · alohomora · history · clear'],
+        ['do', 'rewind · owl · lumos · nox · alohomora · wipe the map · history · clear'],
         ['fun', 'sudo hire sivnarayan']].forEach(([k, v]) => print(`${pad(k, 9)}${v}`, 'o-dim'));
     },
+    wipe: () => { print('The writing fades…', 'o-ok'); setTimeout(() => emit('map:close'), 350); },
     whoami: () => print('Sivnarayan Pal · Software Engineer II @ HighRadius · Hyderabad', 'o-ok'),
     'get pods': () => {
       print(`${pad('PAGE', 20)}${pad('SPELLS', 8)}STATUS`, 'o-dim');
@@ -473,11 +474,11 @@
     '?': 'help', man: 'help', about: 'whoami', pods: 'get pods', jobs: 'get jobs', experience: 'get jobs',
     describe: 'skills', cat: 'logs', resume: 'open resume', cv: 'open resume', linkedin: 'open linkedin',
     github: 'open github', hire: 'sudo hire sivnarayan', replay: 'rerun', schedule: 'deploy',
-    years: 'get jobs', chronicle: 'get jobs', spellbook: 'skills', scroll: 'logs', rewind: 'rerun', owl: 'deploy', accio: 'open',
+    years: 'get jobs', chronicle: 'get jobs', spellbook: 'skills', scroll: 'logs', rewind: 'rerun', owl: 'deploy', accio: 'open', close: 'wipe',
     lumos: 'theme light', nox: 'theme dark',
   };
   const NAMES = [...Object.keys(CMDS), ...Object.keys(ALIAS)].filter((n) => !n.includes(' '));
-  const COMPLETIONS = [...new Set([...NAMES, 'get pods', 'get jobs', 'open resume', 'open linkedin', 'open github',
+  const COMPLETIONS = [...new Set([...NAMES, 'wipe the map', 'get pods', 'get jobs', 'open resume', 'open linkedin', 'open github',
     'scroll freedagpt', 'accio resume', 'accio linkedin', 'accio github', 'sudo hire sivnarayan', 'theme light', 'theme dark', 'cd projects', 'cd experience', 'cd skills',
     'cd contact', 'kubectl get pods', 'kubectl get jobs'])];
   const QUESTION = /\?|^(what|how|who|where|when|why|which|tell|do|does|did|can|is|are|have|has)\b/i;
@@ -568,6 +569,7 @@
       { label: 'Turn back time: replay my career', kind: 'action', run: replay },
       { label: 'Send an owl across the page', kind: 'action', run: () => emit('cluster:spawn') },
       { label: 'Lumos / Nox: light or dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
+      { label: 'Close the map', kind: 'action', run: () => emit('map:close') },
       { label: 'Copy link to this page', kind: 'action', run: copyLink },
       { label: 'Beyond code: my playlist', kind: 'peek', run: () => emit('peek:open') },
       { label: 'Open LinkedIn', kind: 'link', run: () => openTab(LINKS.linkedin) },

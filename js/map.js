@@ -1,4 +1,4 @@
-// The map layer: the unfolding opening, the floor plan with a wandering name, ink footprints that
+// The map layer: the closed map that opens onto the page, the floor plan with a wandering name, ink footprints that
 // follow the reader down the page and through the jobs, an owl, and the cell door on the portrait. Decorative except for the
 // plan's links, which are plain HTML and work without this file.
 (() => {
@@ -12,33 +12,85 @@
     return el;
   };
 
-  /* ---------- opening ---------- */
-  const fold = $('.fold'), SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
-  let foldTimer = 0;
-  const endFold = () => {
-    clearTimeout(foldTimer);
-    root.classList.remove('map-in');
-    $('svg', fold)?.remove();
-    SKIP.forEach((t) => removeEventListener(t, skip));
-  };
-  const skip = () => { root.classList.remove('late'); endFold(); }; // any input shows the page at once
-  const playFold = () => {
-    const src = $$('.plan svg.draw').find((s) => s.getClientRects().length);
-    if (!fold || !src) return endFold();
-    const ink = node('svg', { viewBox: src.getAttribute('viewBox') });
+  /* ---------- the closed map ----------
+     It covers the page until it is opened (tap, any key, or scrolling), and folds shut again when asked to:
+     the button above the floor plan, or "wipe the map" typed anywhere, sends map:close. Styles: css/style.css, 23. */
+  const fold = $('.fold'), opener = $('#unfold'), has = (c) => root.classList.contains(c);
+  let run = 0, ready = 0; // `run` lets a newer action overtake an older one
+  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+  const cover = (on) => [...document.body.children].forEach((el) => { if (el !== fold && el.tagName !== 'SCRIPT') el.inert = on; });
+  const wipe = () => $$('.plan-ink, .ttl', fold).forEach((el) => el.remove());
+  const write = () => { // the floor plan and the name, in ink on the open sheet
+    wipe();
+    const src = $$('.plan svg.draw').find((s) => s.getClientRects().length), title = Object.assign(document.createElement('div'), { className: 'ttl' });
+    title.setAttribute('aria-hidden', 'true');
+    title.append(...[...$('h1 em')?.textContent.trim() || ''].map((c, i) => { const el = Object.assign(document.createElement('span'), { textContent: c }); el.style.setProperty('--i', i); return el; }));
+    fold.append(title);
+    if (!src) return;
+    const ink = node('svg', { viewBox: src.getAttribute('viewBox'), class: 'plan-ink', 'aria-hidden': 'true' });
     ink.append(...$$('.l, .a, .room text:not(.yr)', src).map((p) => p.cloneNode(true)));
     fold.append(ink);
-    foldTimer = setTimeout(endFold, 2750);
-    SKIP.forEach((t) => addEventListener(t, skip, { passive: true }));
   };
-  if (root.classList.contains('map-in')) playFold();
-  $('#refold')?.addEventListener('click', () => {
+  const entrance = () => { // the page's own entrance starts when the map opens
+    root.classList.remove('intro', 'late');
     if (reduce) return;
-    endFold();
-    void root.offsetWidth; // restart the sheet's CSS animations
-    root.classList.add('map-in');
-    playFold();
-  });
+    void root.offsetWidth;
+    root.classList.add('intro', 'late');
+    setTimeout(() => root.classList.remove('intro', 'late'), 5500);
+  };
+  const uncover = () => { root.classList.remove('map-in', 'shut', 'opening', 'lift', 'cover', 'wiping'); cover(false); wipe(); };
+  const openMap = async () => {
+    if (!has('shut') || performance.now() < ready) return;
+    const me = ++run;
+    write();
+    ready = performance.now() + 350; // the tap that opens it does not also hurry it
+    root.classList.add('opening');
+    root.classList.remove('shut', 'again');
+    entrance();
+    await wait(2250); if (me !== run) return;
+    root.classList.add('lift');
+    await wait(520); if (me === run) uncover();
+  };
+  const hurry = () => { if (has('opening') && performance.now() > ready) { run++; root.classList.remove('late'); uncover(); } };
+  const closeMap = async () => {
+    if (has('map-in') || !fold) return;
+    if (has('peek')) { document.dispatchEvent(new CustomEvent('peek:close', { detail: { after: closeMap } })); return; }
+    const me = ++run;
+    ready = 0;
+    $$('dialog[open]').forEach((d) => d.close());
+    write();
+    cover(true);
+    root.classList.add('map-in', 'cover');
+    await wait(520); if (me !== run) return;
+    scrollTo({ top: 0, behavior: 'instant' });
+    root.classList.add('wiping'); // first the writing goes
+    root.classList.remove('cover');
+    await wait(1300); if (me !== run) return;
+    wipe();
+    root.classList.add('shut', 'again'); // then the paper folds
+    root.classList.remove('wiping');
+    await wait(1500); if (me === run) opener.focus({ preventScroll: true });
+  };
+  if (fold) {
+    if (has('shut')) { root.classList.add('ready'); cover(true); if (fold.dataset.tap) openMap(); }
+    const act = () => { if (has('shut')) openMap(); else hurry(); };
+    fold.addEventListener('click', act);
+    // Capture: while the map covers the page its shortcuts and scrolling belong to the map
+    addEventListener('keydown', (e) => {
+      if (!has('map-in') || ['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn'].includes(e.key) || /^F\d/.test(e.key)) return;
+      if ((e.metaKey || e.ctrlKey || e.altKey) && e.key.toLowerCase() !== 'k') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!e.repeat) act();
+    }, true);
+    ['wheel', 'touchmove'].forEach((t) => addEventListener(t, (e) => { if (!has('map-in')) return; if (e.cancelable) e.preventDefault(); openMap(); }, { passive: false })); // the tail of a scroll must not hurry it
+    if (!reduce && matchMedia('(hover: hover)').matches) fold.addEventListener('pointermove', (e) => { // it tips towards the pointer
+      if (!has('shut')) return;
+      fold.style.setProperty('--ty', `${((e.clientX / innerWidth - .5) * 16).toFixed(1)}deg`);
+      fold.style.setProperty('--tx', `${((.5 - e.clientY / innerHeight) * 12).toFixed(1)}deg`);
+    });
+    document.addEventListener('map:close', closeMap);
+  }
+  $('#refold')?.addEventListener('click', closeMap);
 
   /* ---------- walker: drops alternating prints along a line of points ---------- */
   function walker(layer, { size = 1, stride = 20, gap = 6, keep = 18, life = 2600, onMove } = {}) {
@@ -159,18 +211,18 @@
   });
 
   /* ---------- footprints down the page: across each gap between sections, then along the margin ---------- */
-  const main = $('#main'), wrap = $('#main > .wrap');
-  if (main && wrap && !reduce) {
+  const main = $('#main'), page = $('.page'), wrap = $('.page > .wrap');
+  if (page && wrap && !reduce) {
     const layer = node('svg', { id: 'trail', 'aria-hidden': 'true' });
-    main.prepend(layer);
+    page.prepend(layer);
     const w = walker(layer, { size: 1.05, stride: 27, gap: 7, keep: 26, life: 4200 });
     let pts = [], placed = false;
     const lay = () => {
       if (main.hidden) return;
-      const m = main.getBoundingClientRect(), cs = getComputedStyle(wrap), b = wrap.getBoundingClientRect();
+      const m = page.getBoundingClientRect(), cs = getComputedStyle(wrap), b = wrap.getBoundingClientRect();
       const l = b.left - m.left + parseFloat(cs.paddingLeft), r = b.right - m.left - parseFloat(cs.paddingRight);
       const wide = l >= 64, x = wide ? [l - 34, r + 34] : [l + 10, r - 10];
-      const gaps = $$('#main section').slice(0, -1).map((s) => s.getBoundingClientRect().bottom - m.top - parseFloat(getComputedStyle(s).paddingBottom) * .42);
+      const gaps = $$('section', page).slice(0, -1).map((s) => s.getBoundingClientRect().bottom - m.top - parseFloat(getComputedStyle(s).paddingBottom) * .42);
       const hides = [];
       let side = 0;
       pts = [[x[0], wide ? 120 : gaps[0]]];
@@ -183,7 +235,7 @@
     // The walker keeps to the reader's height; a crossing counts as done once it is well in view.
     const follow = () => {
       if (main.hidden || !w.segs.length) return;
-      const y = scrollY - main.offsetTop + innerHeight * .62;
+      const y = innerHeight * .62 - page.getBoundingClientRect().top;
       let d = 0;
       for (const g of w.segs) {
         if (g.a[1] > y) break;
@@ -193,7 +245,7 @@
       w.to(d, (left) => Math.max(150, Math.min(1100, left * 1.5)));
     };
     addEventListener('scroll', follow, { passive: true });
-    new ResizeObserver(lay).observe(main);
+    new ResizeObserver(lay).observe(page);
   }
 
   /* ---------- footprints through the jobs: walk to the open job, and along with a re-run ---------- */
@@ -297,7 +349,7 @@
       readPost();
     });
     letter.classList.add('await');
-    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); deliver(); } }, { threshold: .5, rootMargin: '-120px 0px 0px' }).observe(letter);
+    new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); deliver(); } }, { threshold: .5 }).observe(letter);
     document.addEventListener('cluster:spawn', cross); // asked for from the terminal or the palette
     setTimeout(cross, 11000);
     setInterval(cross, 42000);
@@ -313,6 +365,7 @@
   if (me && !reduce && matchMedia('(hover: hover)').matches) {
     const f = $('.me-f', me);
     f.addEventListener('pointermove', (e) => { // the photo sits deeper than the bars, so it moves against them
+      if (me.classList.contains('forged')) return; // js/scenes/main.js has a real door there
       const r = f.getBoundingClientRect();
       f.style.setProperty('--px', `${((.5 - (e.clientX - r.left) / r.width) * 14).toFixed(1)}px`);
       f.style.setProperty('--py', `${((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(1)}px`);

@@ -78,12 +78,23 @@
   // 4. Entrance plays once: drop html.intro when it is over so returning from Beyond does not repeat it
   const root = document.documentElement;
   if (reduce) root.classList.remove('intro');
-  else setTimeout(() => root.classList.remove('intro'), root.classList.contains('late') ? 5400 : 3400);
+  else if (!root.classList.contains('shut')) setTimeout(() => root.classList.remove('intro'), 3400); // js/map.js does it when the map opens
 
   // Dateline, and the small wordmark that appears once the nameplate has scrolled away
-  const folio = $('#folio-date'), plate = $('.hero h1');
+  const folio = $('#folio-date'), page = $('.page');
   if (folio) folio.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  if (plate) new IntersectionObserver(([e]) => root.classList.toggle('plate', e.isIntersecting), { rootMargin: '-58px 0px 0px' }).observe(plate);
+  // The header is see-through while the night sky, not the paper, is behind it (`over`), and leaves its
+  // small name out while the big one is on show (`plate`)
+  if (page) {
+    const head = () => {
+      const { top, bottom } = page.getBoundingClientRect();
+      root.classList.toggle('over', top > 40 || bottom < 34);
+      root.classList.toggle('plate', top > innerHeight * .24);
+    };
+    addEventListener('scroll', head, { passive: true });
+    addEventListener('resize', head);
+    head();
+  }
 
   // The terminal and palette ask for an owl (js/map.js flies it); confirm for the terminal
   document.addEventListener('cluster:spawn', () => {

@@ -106,16 +106,18 @@
     raf = 0;
     g.clearRect(0, 0, innerWidth, innerHeight);
     const left = fading ? Math.max(0, 1 - (t - fading) / 700) : 1;
-    g.strokeStyle = g.fillStyle = getComputedStyle(root).getPropertyValue('--fg');
-    g.globalAlpha = left * .9;
-    for (let i = 1; i < stroke.length; i++) { // a nib: quick strokes run thin
-      const [x0, y0] = stroke[i - 1], [x1, y1] = stroke[i];
-      g.lineWidth = Math.max(2.2, 8.5 - Math.hypot(x1 - x0, y1 - y0) * .22);
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-    }
-    drops.forEach((d) => {
-      d.x += d.vx; d.y += d.vy; d.vx *= .9; d.vy *= .9;
-      g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill();
+    drops.forEach((d) => { d.x += d.vx; d.y += d.vy; d.vx *= .9; d.vy *= .9; });
+    const tone = getComputedStyle(root);
+    g.globalAlpha = left;
+    // Ink with a paper edge around it, so it reads on the pages and on the dark scenes alike.
+    [['--bg', 6], ['--fg', 0]].forEach(([name, edge]) => {
+      g.strokeStyle = g.fillStyle = tone.getPropertyValue(name);
+      for (let i = 1; i < stroke.length; i++) { // a nib: quick strokes run thin
+        const [x0, y0] = stroke[i - 1], [x1, y1] = stroke[i];
+        g.lineWidth = Math.max(2.2, 8.5 - Math.hypot(x1 - x0, y1 - y0) * .22) + edge;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      }
+      drops.forEach((d) => { g.beginPath(); g.arc(d.x, d.y, d.r + edge / 3, 0, 7); g.fill(); });
     });
     g.globalAlpha = 1;
     if (fading && !left) { stroke = []; drops = []; fading = 0; g.clearRect(0, 0, innerWidth, innerHeight); return; }
