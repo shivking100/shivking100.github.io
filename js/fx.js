@@ -60,17 +60,17 @@
     document.addEventListener('run:replay', replay);
   }
 
-  // 3. Pods boot: Pending -> ContainerCreating -> Running, staggered
+  // 3. Spellbook pages wake: Asleep -> Waking -> Ready, staggered
   $$('.pod').forEach((pod, i) => {
     const s = $('.pod-st', pod);
     if (!s || reduce) return;
-    s.textContent = 'Pending';
+    s.textContent = 'Asleep';
     s.classList.add('boot');
     onceVisible(pod, async () => {
       await sleep(i * 160);
-      s.textContent = 'ContainerCreating';
+      s.textContent = 'Waking';
       await sleep(900);
-      s.textContent = 'Running';
+      s.textContent = 'Ready';
       s.classList.remove('boot');
     }, 0.4);
   });
@@ -85,9 +85,9 @@
   if (folio) folio.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   if (plate) new IntersectionObserver(([e]) => root.classList.toggle('plate', e.isIntersecting), { rootMargin: '-58px 0px 0px' }).observe(plate);
 
-  // The terminal's deploy and scale commands ask for a pod; answer with its name
+  // The terminal and palette ask for an owl (js/map.js flies it); confirm for the terminal
   document.addEventListener('cluster:spawn', () => {
-    document.dispatchEvent(new CustomEvent('cluster:spawned', { detail: `pod/web-${Math.random().toString(36).slice(2, 6)}` }));
+    document.dispatchEvent(new CustomEvent('cluster:spawned', { detail: 'an owl has left the tower' }));
   });
 
   // 6. Count-up numbers in the hero stats

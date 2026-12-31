@@ -122,11 +122,12 @@
       buf = '';
       return;
     }
-    buf = (buf + e.key.toLowerCase()).slice(-7);
-    if (buf === 'kubectl') {
-      say('$ kubectl get pods\nNAME            READY   STATUS\nportfolio-7d9f  1/1     Running\nfreedagpt-beta  1/1     Running');
-      buf = '';
-    }
+    buf = (buf + e.key.toLowerCase()).slice(-5);
+    const want = buf === 'lumos' ? 'light' : buf.endsWith('nox') ? 'dark' : '';
+    if (!want) return;
+    buf = '';
+    if (root.dataset.theme !== want) tbtn.click();
+    say(want === 'light' ? 'Lumos! The lights are on.' : 'Nox. Lights out.');
   });
 
   $('#y').textContent = new Date().getFullYear();

@@ -353,8 +353,8 @@
   };
   const podRows = () => $$('.pod').map((pod) => ({
     name: clean($('h3', pod)?.textContent),
-    ready: (clean($('.pod-meta', pod)?.textContent).match(/\d+\/\d+/) || ['-'])[0],
-    status: clean($('.pod-st', pod)?.textContent) || 'Running',
+    ready: (clean($('.pod-meta', pod)?.textContent).match(/\d+/) || ['-'])[0],
+    status: clean($('.pod-st', pod)?.textContent) || 'Ready',
     tags: $$('.tags li', pod).map((li) => clean(li.textContent)),
   }));
   const jobRows = () => $$('.job').map((job) => ({
@@ -367,32 +367,32 @@
 
   const CMDS = {
     help: () => {
-      [['explore', 'whoami · get jobs · get pods · skills [pod] · projects · logs <project>'],
+      [['explore', 'whoami · years · spellbook [page] · projects · scroll <project>'],
         ['ask', 'ask <question>   answers from this page only'],
-        ['go', 'cd <section> · ls · open resume|linkedin|github · contact'],
-        ['do', 'rerun · deploy · theme [light|dark] · history · clear'],
+        ['go', 'cd <section> · ls · accio resume|linkedin|github · contact'],
+        ['do', 'rewind · owl · lumos · nox · alohomora · history · clear'],
         ['fun', 'sudo hire sivnarayan']].forEach(([k, v]) => print(`${pad(k, 9)}${v}`, 'o-dim'));
     },
     whoami: () => print('Sivnarayan Pal · Software Engineer II @ HighRadius · Hyderabad', 'o-ok'),
     'get pods': () => {
-      print(`${pad('NAME', 20)}${pad('READY', 8)}STATUS`, 'o-dim');
+      print(`${pad('PAGE', 20)}${pad('SPELLS', 8)}STATUS`, 'o-dim');
       const rows = podRows();
-      rows.forEach((r) => print(`${pad(r.name, 20)}${pad(r.ready, 8)}${r.status}`, r.status === 'Running' ? '' : 'o-warn'));
-      if (rows.some((r) => r.status !== 'Running')) print('↳ pods start when the skills section scrolls into view', 'o-dim');
+      rows.forEach((r) => print(`${pad(r.name, 20)}${pad(r.ready, 8)}${r.status}`, r.status === 'Ready' ? '' : 'o-warn'));
+      if (rows.some((r) => r.status !== 'Ready')) print('↳ pages wake when the spellbook scrolls into view', 'o-dim');
     },
     'get jobs': () => {
       const rows = jobRows();
       rows.forEach((r) => {
         const icon = r.status === 'success' ? '✔' : r.status === 'running' ? '●' : '○';
-        print(`${icon} ${pad(r.stage, 8)}${r.role} · ${r.took}${r.status === 'running' ? ' · running' : ''}`,
+        print(`${icon} ${pad(r.stage, 12)}${r.role} · ${r.took}${r.status === 'running' ? ' · under way' : ''}`,
           r.status === 'success' ? 'o-ok' : 'o-warn');
       });
-      if (rows.some((r) => r.status === 'queued')) print('↳ queued until the pipeline scrolls into view · type rerun to start it now', 'o-dim');
+      if (rows.some((r) => r.status === 'queued')) print('↳ unwritten until the chronicle scrolls into view · type rewind to start it now', 'o-dim');
     },
     skills: (a) => {
       const q = norm(a.filter((w) => !/^pods?$/i.test(w)).join(' '));
       const rows = podRows().filter((r) => !q || norm(r.name).includes(q));
-      if (!rows.length) { print(`no pod matches "${a.join(' ')}" · try: get pods`, 'o-err'); return; }
+      if (!rows.length) { print(`no page matches "${a.join(' ')}" · try: spellbook`, 'o-err'); return; }
       rows.forEach((r) => { print(r.name, 'o-ok'); print(`  ${r.tags.join(', ')}`); });
     },
     projects: () => tiles().forEach((t) => {
@@ -401,9 +401,9 @@
     }),
     logs: (a) => {
       const q = norm(a.join(' ')).replace(/[^a-z0-9]/g, '');
-      if (!q) { print('usage: logs <project>   e.g. logs freedagpt', 'o-dim'); return; }
+      if (!q) { print('usage: scroll <project>   e.g. scroll freedagpt', 'o-dim'); return; }
       const t = tiles().find((x) => norm($('h3', x)?.textContent).replace(/[^a-z0-9]/g, '').includes(q));
-      if (!t) { print(`logs: no project matches "${a.join(' ')}" · try: projects`, 'o-err'); return; }
+      if (!t) { print(`no scroll matches "${a.join(' ')}" · try: projects`, 'o-err'); return; }
       print(clean($('h3', t)?.textContent), 'o-ok');
       print(clean(descOf(t)?.textContent));
       print(`stack: ${$$('.chips li', t).map((li) => clean(li.textContent)).join(', ')}`, 'o-dim');
@@ -441,35 +441,44 @@
       setTheme(want);
       print(`theme: ${want}`, 'o-ok');
     },
-    rerun: () => { replay(); print('↻ re-running career.yml…', 'o-ok'); },
+    rerun: () => { replay(); print('⧗ turning the hourglass back to 2021…', 'o-ok'); },
     deploy: () => emit('cluster:spawn'),
     sudo: async (a) => {
-      if (norm(a[0]) !== 'hire') { print('visitor is not in the sudoers file. This incident will be reported.', 'o-err'); return; }
+      if (norm(a[0]) !== 'hire') { print('That spell is restricted. This incident will be reported.', 'o-err'); return; }
       print('[sudo] password for recruiter: ********', 'o-dim');
       await sleep(reduce ? 0 : 500);
-      print('✔ authenticated · scheduling interview pods…', 'o-ok');
-      for (let i = 0; i < 3; i++) { emit('cluster:spawn'); await sleep(reduce ? 0 : 180); }
-      print('✔ offer pipeline started. Next step: message me on LinkedIn', 'o-ok');
+      print('✔ charm accepted · sending an owl…', 'o-ok');
+      emit('cluster:spawn');
+      print('✔ interview charm cast. Next step: message me on LinkedIn', 'o-ok');
       printLink(linkedinLabel, LINKS.linkedin);
+    },
+    alohomora: () => {
+      const door = $('#cell');
+      if (!door) return;
+      if (!$('#me')?.classList.contains('free')) door.click();
+      door.scrollIntoView({ behavior: smooth, block: 'center' });
+      print('✔ the cell is open', 'o-ok');
     },
     history: () => hist.forEach((h, i) => print(`${String(i + 1).padStart(3)}  ${h}`, 'o-dim')),
     clear: () => out?.replaceChildren(),
     date: () => print(new Date().toString()),
     echo: (a) => print(a.join(' ')),
-    pwd: () => print('/home/visitor/sp-cluster'),
+    pwd: () => print('/castle/tower/visitor'),
     get: () => print('usage: get pods | get jobs', 'o-dim'),
     kubectl: () => print('usage: kubectl get pods | get jobs | logs <project>', 'o-dim'),
-    rm: () => print('rm: refusing: these pods are protected by a PodDisruptionBudget', 'o-err'),
-    exit: () => print('the pipeline never sleeps · try: contact', 'o-dim'),
+    rm: () => print('rm: refusing: these pages are protected by a very old charm', 'o-err'),
+    exit: () => print('the staircase has moved · try: contact', 'o-dim'),
   };
   const ALIAS = {
     '?': 'help', man: 'help', about: 'whoami', pods: 'get pods', jobs: 'get jobs', experience: 'get jobs',
     describe: 'skills', cat: 'logs', resume: 'open resume', cv: 'open resume', linkedin: 'open linkedin',
     github: 'open github', hire: 'sudo hire sivnarayan', replay: 'rerun', schedule: 'deploy',
+    years: 'get jobs', chronicle: 'get jobs', spellbook: 'skills', scroll: 'logs', rewind: 'rerun', owl: 'deploy', accio: 'open',
+    lumos: 'theme light', nox: 'theme dark',
   };
   const NAMES = [...Object.keys(CMDS), ...Object.keys(ALIAS)].filter((n) => !n.includes(' '));
   const COMPLETIONS = [...new Set([...NAMES, 'get pods', 'get jobs', 'open resume', 'open linkedin', 'open github',
-    'logs freedagpt', 'sudo hire sivnarayan', 'theme light', 'theme dark', 'cd projects', 'cd experience', 'cd skills',
+    'scroll freedagpt', 'accio resume', 'accio linkedin', 'accio github', 'sudo hire sivnarayan', 'theme light', 'theme dark', 'cd projects', 'cd experience', 'cd skills',
     'cd contact', 'kubectl get pods', 'kubectl get jobs'])];
   const QUESTION = /\?|^(what|how|who|where|when|why|which|tell|do|does|did|can|is|are|have|has)\b/i;
   const lev = (a, b) => { // edit distance, for "did you mean"
@@ -498,9 +507,9 @@
     const two = words.slice(0, 2).join(' ').toLowerCase();
     const key = CMDS[two] ? two : CMDS[words[0].toLowerCase()] ? words[0].toLowerCase() : '';
     if (key) { CMDS[key](words.slice(key.split(' ').length)); return; }
-    if (QUESTION.test(line)) { print('(not a command, so answering it as a question)', 'o-dim'); CMDS.ask(words); return; }
+    if (QUESTION.test(line)) { print('(not a spell, so answering it as a question)', 'o-dim'); CMDS.ask(words); return; }
     const near = NAMES.map((n) => [n, lev(first, n)]).filter(([, d]) => d <= 2).sort((x, y) => x[1] - y[1])[0];
-    print(`command not found: ${words[0]}${near ? ` · did you mean ${near[0]}?` : ' · try help'}`, 'o-err');
+    print(`no such spell: ${words[0]}${near ? ` · did you mean ${near[0]}?` : ' · try help'}`, 'o-err');
   }
   if (out && shellForm && cmdIn) {
     shellForm.addEventListener('submit', (e) => { e.preventDefault(); exec(cmdIn.value); cmdIn.value = ''; });
@@ -524,7 +533,7 @@
         if (!e.target.closest('a, button') && !String(getSelection())) cmdIn.focus({ preventScroll: true });
       });
     }
-    document.addEventListener('cluster:spawned', (e) => print(`event: ${e.detail} scheduled · Running`, 'o-dim'));
+    document.addEventListener('cluster:spawned', (e) => print(e.detail, 'o-dim'));
     // Type a first command once the hero's typing line is done, unless the visitor got there first.
     const autoType = async (command) => {
       if (reduce) { exec(command); return; }
@@ -556,9 +565,9 @@
         askQ?.focus({ preventScroll: true });
       } },
       { label: 'Open the terminal', kind: 'demo', run: () => { $('#shell')?.scrollIntoView({ behavior: smooth, block: 'center' }); cmdIn?.focus({ preventScroll: true }); } },
-      { label: 'Re-run the career pipeline', kind: 'action', run: replay },
-      { label: 'Schedule a pod on the cluster', kind: 'action', run: () => emit('cluster:spawn') },
-      { label: 'Toggle light / dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
+      { label: 'Turn back time: replay my career', kind: 'action', run: replay },
+      { label: 'Send an owl across the page', kind: 'action', run: () => emit('cluster:spawn') },
+      { label: 'Lumos / Nox: light or dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
       { label: 'Copy link to this page', kind: 'action', run: copyLink },
       { label: 'Beyond code: my playlist', kind: 'peek', run: () => emit('peek:open') },
       { label: 'Open LinkedIn', kind: 'link', run: () => openTab(LINKS.linkedin) },
