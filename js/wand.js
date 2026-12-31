@@ -19,6 +19,7 @@
       const a = document.createElement('a');
       a.href = 'resume.pdf'; a.download = 'Sivnarayan_Pal_Resume.pdf'; a.click();
     } },
+    { shape: [[5, 95], [27, 5], [50, 75], [73, 5], [95, 95]], icon: 'M4 20 8.500 4.500 12 16l3.500-11.500L20 20', label: 'Wipe the map', does: 'folds it shut', cast: () => setTimeout(() => { close(); emit('map:close'); }, reduce ? 0 : 1000) },
   ];
 
   /* ---------- matching ---------- */

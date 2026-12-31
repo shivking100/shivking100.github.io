@@ -14,7 +14,7 @@
 
   /* ---------- the closed map ----------
      It covers the page until it is opened (tap, any key, or scrolling), and folds shut again when asked to:
-     the button above the floor plan, or "wipe the map" typed anywhere, sends map:close. Styles: css/style.css, 23. */
+     the map button in the header or above the floor plan, an M drawn with the wand, or "wipe the map" typed anywhere. Styles: css/style.css, 23. */
   const fold = $('.fold'), opener = $('#unfold'), has = (c) => root.classList.contains(c);
   let run = 0, ready = 0; // `run` lets a newer action overtake an older one
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
@@ -90,7 +90,7 @@
     });
     document.addEventListener('map:close', closeMap);
   }
-  $('#refold')?.addEventListener('click', closeMap);
+  $$('#wipe, #refold').forEach((b) => b.addEventListener('click', closeMap));
 
   /* ---------- walker: drops alternating prints along a line of points ---------- */
   function walker(layer, { size = 1, stride = 20, gap = 6, keep = 18, life = 2600, onMove } = {}) {
