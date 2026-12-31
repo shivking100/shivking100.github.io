@@ -78,7 +78,7 @@
   // 4. Entrance plays once: drop html.intro when it is over so returning from Beyond does not repeat it
   const root = document.documentElement;
   if (reduce) root.classList.remove('intro');
-  else setTimeout(() => root.classList.remove('intro'), 3200);
+  else setTimeout(() => root.classList.remove('intro'), root.classList.contains('late') ? 5400 : 3400);
 
   // Dateline, and the small wordmark that appears once the nameplate has scrolled away
   const folio = $('#folio-date'), plate = $('.hero h1');
