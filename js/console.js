@@ -569,6 +569,7 @@
       { label: 'Turn back time: replay my career', kind: 'action', run: replay },
       { label: 'Send an owl across the page', kind: 'action', run: () => emit('cluster:spawn') },
       { label: 'Lumos / Nox: light or dark theme', kind: 'action', run: () => setTheme(theme() === 'light' ? 'dark' : 'light') },
+      { label: 'Things to try on this page', kind: 'action', run: () => emit('tries:open') },
       { label: 'Close the map', kind: 'action', run: () => emit('map:close') },
       { label: 'Copy link to this page', kind: 'action', run: copyLink },
       { label: 'Beyond code: my playlist', kind: 'peek', run: () => emit('peek:open') },

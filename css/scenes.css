@@ -187,6 +187,79 @@ html:not(.peek) footer{border:0;background:#0c0b0d;color:#cbbfae}
 .forged.free .w-h span{transition-delay:1.7s}
 @media (prefers-reduced-motion:reduce){.forged.me .w-h span{transition-delay:0s}}
 
+/* ---------- what can be done here: notes beside the things, and the list behind the ribbon (js/tries.js) ---------- */
+.try{--nib:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M37 26C23 27 11 20 6 5M2 13 5.500 4 14 8.500'/%3E%3C/svg%3E");display:flex;align-items:flex-end;gap:9px;font:italic 1.14rem/1.3 var(--label);color:var(--fg)}
+.try::before{content:"";flex:none;width:32px;height:24px;margin-bottom:5px;background:currentColor;-webkit-mask:var(--nib) center/contain no-repeat;mask:var(--nib) center/contain no-repeat}
+.try .touch{display:none}
+@media (hover:none){.try .touch{display:inline}.try .fine{display:none}}
+html:is(.flat,:not(.js)) .try{display:none}
+.stats .try{grid-column:1/-1;margin-top:var(--s2)}
+.about .try{margin-top:var(--s2)}
+@media (min-width:860px){.about .try{grid-column:1;grid-row:6}}
+:is(.run,#projects,#pods) .try::before{scale:1 -1;margin-bottom:-4px} /* what they speak of is below them */
+.run .try{margin-top:var(--s5)}
+.run .try+.stair{margin-top:var(--s2)}
+.js:not(.flat) .skill-hint{display:none} /* said in the note above the bottles */
+#projects .try,#pods .try{margin:calc(var(--s5)*-1) 0 var(--s6)}
+
+/* Dumbledore's note: a strip of paper that unrolls from behind his frame */
+.dd-call{position:absolute;right:calc(100% + 10px);top:16%;width:max-content;max-width:10.5em;padding:.62em 1.1em .68em .95em;color:#2a190d;font:400 clamp(1.05rem,1.35vw,1.5rem)/1.2 var(--label);text-align:left;text-wrap:balance;rotate:-3deg;filter:drop-shadow(0 6px 8px rgb(0 0 0 / .55));transform-origin:100% 50%;opacity:0;visibility:hidden;scale:0 1}
+.dd-call::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgb(74 40 12 / .38),transparent 16%),#dcc596 url(../img/paper.webp) center/360px;clip-path:polygon(1.5% 3%,14% 0,33% 4%,55% 0,78% 3%,92% 0,93% 24%,100% 47%,93% 70%,94% 100%,71% 96%,49% 100%,27% 96%,0 100%,1.4% 66%,0 34%)}
+.calls:not(.asked) .dd-call{opacity:1;visibility:visible;scale:1 1;transition:opacity .2s 1s,scale .7s 1s cubic-bezier(.3,1.25,.5,1),visibility 0s 1s}
+.dd-ask:hover .dd-call{color:#85190f}
+@media (max-width:619.98px){.dd-call{right:auto;left:-3px;top:calc(100% + 4px);max-width:none;padding:.72em .8em .6em;white-space:nowrap;rotate:-1.5deg;transform-origin:30% 0;scale:1 0}.dd-call::before{clip-path:polygon(0 15%,24% 12%,34% 15%,39% 0,44% 15%,76% 11%,100% 16%,98.5% 60%,100% 97%,70% 94%,38% 100%,0 95%,1.2% 50%)}}
+
+/* the owl's tag */
+.owl .catch{position:absolute;left:50%;top:86%;z-index:1;translate:-50% 0;padding:.34em .9em .4em;color:#2a190d;font:400 1.02rem/1.1 var(--label);white-space:nowrap;filter:drop-shadow(0 0 1px rgb(42 25 13 / .9)) drop-shadow(0 3px 4px rgb(20 10 4 / .5))}
+.owl .catch::before{content:"";position:absolute;inset:0;z-index:-1;background:#e6d2a6 url(../img/paper.webp) center/300px;background-blend-mode:soft-light;clip-path:polygon(3% 6%,50% 0,98% 8%,100% 92%,52% 100%,0 94%)}
+:is([data-found~="owl"],.empty) .catch{display:none}
+
+/* the ribbon */
+#tries{position:fixed;left:0;top:50%;z-index:30;display:flex;align-items:center;gap:.7em;writing-mode:vertical-rl;translate:0 -50%;padding:20px 11px 32px 9px;border:0;background:linear-gradient(90deg,rgb(20 4 2 / .5),transparent 30%,rgb(255 220 190 / .07) 60%,rgb(20 4 2 / .3)),#7c1a11;color:#f6e8cb;font:400 1.12rem/1 var(--label);letter-spacing:.01em;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 13px),0 100%)}
+#tries b{font-weight:400;font-size:.92em;opacity:.86}
+#tries:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#tries:focus-visible{outline:2px solid #f6e8cb;outline-offset:-6px}
+:is(.map-in,.wanding) #tries,html:has(dialog[open]) #tries{visibility:hidden}
+@media (max-width:1100px){#tries{top:auto;bottom:max(16px,env(safe-area-inset-bottom));translate:none;writing-mode:horizontal-tb;min-height:46px;padding:10px 30px 10px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 13px) 50%,100% 100%,0 100%)}.known #tries span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html:not(.peek) footer{padding-bottom:78px}}
+#tries-too{margin-left:auto}
+@media (max-width:640px){#tries-too{display:none}}
+@media (max-width:860px){html:has(#player) #tries{bottom:112px}} /* above the record player */
+html:not(.js) #tries-too{display:none}
+
+/* the list: a sheet of the same paper */
+.tries{position:fixed;inset:0;width:min(70rem,calc(100vw - 28px));max-width:none;height:fit-content;max-height:calc(100dvh - 28px);scrollbar-color:#85603a transparent;margin:auto;padding:clamp(20px,3vw,40px) clamp(18px,3.4vw,46px) clamp(22px,3vw,40px);overflow:auto;overscroll-behavior:contain;border:0;background:radial-gradient(120% 120% at 50% 40%,transparent 55%,rgb(74 40 12 / .36)),#dcc596 url(../img/paper.webp) center/460px;color:#2a190d;box-shadow:0 24px 60px rgb(0 0 0 / .6);--fg:#2a190d;--mut:#573d25;--bd:#a98a5c;--acc:#85190f;--acc-t:#85190f}
+.tries::backdrop{background:rgb(12 8 6 / .68)}
+.tries-top{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4)}
+.tries h2{margin:0;font-size:clamp(1.9rem,4.2vw,3rem)}
+.tries-x{min-height:44px;padding:0 2px;border:0;background:none;color:inherit;font:400 1.05rem var(--label);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer}
+.tries-say{margin:.1em 0 0;max-width:none;font:400 1.15rem/1.4 var(--label);color:var(--mut)}
+.tries-all{display:grid;gap:var(--s6) clamp(20px,3vw,44px);margin-top:var(--s5)}
+@media (min-width:940px){.tries-all{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tries h3{margin:0;padding-bottom:.35em;border-bottom:1px solid var(--fg);font-size:1.2rem}
+.tries ul{display:grid;column-gap:clamp(20px,3vw,44px);margin:0;padding:0;list-style:none}
+@media (min-width:640px) and (max-width:939.98px){.tries ul{grid-template-columns:1fr 1fr}}
+.tries li{border-bottom:1px solid var(--bd)}
+.tries li[hidden]{display:none}
+.tries li button{position:relative;display:block;width:100%;height:100%;min-height:44px;padding:8px 4px 9px 36px;border:0;background:none;color:inherit;font:400 1.02rem/1.35 var(--label);text-align:left;cursor:pointer}
+.tries li b{display:block;font:600 1.14rem/1.25 var(--news)}
+.tries li span{color:var(--mut)}
+.tries li button::before{content:"";position:absolute;left:6px;top:11px;width:17px;height:17px;border:1.5px solid var(--fg);border-radius:50% 46% 52% 48%/48% 52% 46% 50%}
+.tries li.met button::after{content:"";position:absolute;left:5px;top:2px;width:26px;height:26px;background:var(--acc);--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 14.500C6.500 16.500 8 18.500 9.500 21.500 13 13 17.500 7 24 3'/%3E%3C/svg%3E");-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat}
+.tries li button:hover b{color:var(--acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tries :is(li button,.tries-x):focus-visible{outline:2px solid var(--acc);outline-offset:-1px}
+
+/* the ring of ink drawn around a thing that was chosen from the list */
+.tries-ring{z-index:35;overflow:visible;pointer-events:none}
+.tries-ring path{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.tries-ring .edge{stroke:#f0e0bd;stroke-width:8}
+.tries-ring .ink{stroke:#85190f;stroke-width:3.6}
+
+@media (prefers-reduced-motion:reduce){.try.air{display:none}.calls:not(.asked) .dd-call{transition:none}}
+@media (prefers-reduced-motion:no-preference){.tries[open]{animation:tries-in .45s var(--ease) both}.tries-ring{animation:tries-out .5s 3.6s both}}
+@keyframes tries-in{from{opacity:0;translate:0 18px;rotate:-.6deg}}
+@keyframes tries-out{to{opacity:0}}
+@media print{.try,#tries,.tries-ring,.dd-call{display:none!important}}
+
 /* ---------- big screens: the page grows with the window instead of staying a narrow column ---------- */
 :root{--page:1240px}
 .wrap{max-width:var(--page)}

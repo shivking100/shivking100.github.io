@@ -17,6 +17,7 @@ const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const toast = (detail) => document.dispatchEvent(new CustomEvent('site:toast', { detail }));
+const tried = (detail) => document.dispatchEvent(new CustomEvent('tried', { detail })); // ticks a line in the list of things to try (js/tries.js)
 
 /* ---------- one loop for every stage ---------- */
 const stages = [];
@@ -150,11 +151,12 @@ class Relic extends Stage {
         const dx = e.clientX - x, dy = e.clientY - y;
         moved += Math.abs(dx) + Math.abs(dy); x = e.clientX; y = e.clientY;
         if (this.loose && !this.busy) {
-          if (this.up?.mode === 'held') this.up.to = [x - this.up.grip[0], y - this.up.grip[1]]; else if (moved > 8) this.lift(x, y);
+          if (this.up?.mode === 'held') this.up.to = [x - this.up.grip[0], y - this.up.grip[1]]; else if (moved > 8) { this.lift(x, y); tried('throw'); }
           this.yaw += dx * .004; this.vy = dx * .12;
           wake(); return;
         }
         this.yaw += dx * .011; this.vy = dx * .5; this.pitch = clamp(this.pitch + dy * .006, -.6, .8);
+        if (this.o.room && moved > 12) tried('turn');
       } else if (e.pointerType === 'mouse') this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5];
       wake();
     });
@@ -168,7 +170,7 @@ class Relic extends Stage {
     const drop = () => { this.held = false; this.let(); wake(); };
     ['pointerup', 'pointercancel'].forEach((t) => h.addEventListener(t, drop));
     h.addEventListener('pointerleave', () => { this.aim = [0, 0]; });
-    h.addEventListener('click', (e) => { if (moved > 8 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.o.click?.(this, e); if (e.pointerType === 'touch' && !this.busy) this.toss(); wake(); });
+    h.addEventListener('click', (e) => { if (moved > 8 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.o.click?.(this, e); if (this.o.room) tried('turn'); if (e.pointerType === 'touch' && !this.busy && this.loose) { this.toss(); tried('throw'); } wake(); });
   }
   step(dt, t) {
     if (this.up) this.fall(dt);
@@ -306,7 +308,7 @@ class Keep extends Stage {
   }
   caught() {
     this.pops.push({ t: performance.now() / 1000, p: [...this.key.p] });
-    this.key.out = 16; this.key.p = null;
+    this.key.out = 16; this.key.p = null; tried('key');
     const locked = !$('#me')?.classList.contains('free');
     if (locked) $('#cell')?.click();
     toast(locked ? 'You caught the winged key!\nThe cell further down is open.' : 'You caught the winged key again!');
@@ -368,7 +370,7 @@ class Hall extends Stage {
     this.read(true);
     new MutationObserver(() => { this.read(); wake(); }).observe($('.jobs'), { subtree: true, attributes: true, attributeFilter: ['data-status', 'aria-expanded'] });
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); this.open = true; wake(); } }, { threshold: .3 }).observe(host);
-    host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; this.over = this.talking || e.target === this.ask ? -1 : this.near(e.clientX - r.left); });
+    host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; this.over = this.talking || this.ask.contains(e.target) ? -1 : this.near(e.clientX - r.left); });
     host.addEventListener('pointerleave', () => { this.aim = [0, 0]; this.over = -1; this.lit = 0; });
     // The pointer is a wand: a light goes where it goes, and every shadow in the hall moves with it. A tap lights the spot for a while
     this.wand = { x: 0, y: 0, a: 0 }; this.lit = 0;
@@ -377,13 +379,17 @@ class Hall extends Stage {
     this.sit();
   }
   // Dumbledore's portrait (portrait.js). He dozes until the pointer comes near, follows it with his eyes, and when
-  // he is clicked the view moves in and he tells about the job that is open.
+  // he is clicked the view moves in and he tells about the job that is open. So that nobody has to guess this, he wakes
+  // once when the hall opens, nods to the reader, and a note beside his frame says what he is there for.
   sit() {
     this.sage = { wake: reduce ? 1 : 0, yaw: 0, pitch: 0, ex: 0, ey: 0, blink: 0, nod: 0, talk: 0 };
     this.stay = 0; this.lean = 0; this.talking = false; this.said = -1; this.since = -9; this.until = -9; this.wink = 2; this.pic = null;
     this.host.removeAttribute('aria-hidden'); // the picture is hidden on its own; the button and the note are for everyone
     this.ask = Object.assign(document.createElement('button'), { type: 'button', className: 'dd-ask' });
-    this.ask.setAttribute('aria-label', 'Ask Dumbledore about the open job'); this.ask.setAttribute('aria-expanded', 'false');
+    this.call = Object.assign(document.createElement('span'), { className: 'dd-call', textContent: matchMedia('(hover: none)').matches ? 'Tap me to ask' : 'Ask me about this post' });
+    this.ask.append(this.call); this.ask.setAttribute('aria-label', `${this.call.textContent}: Dumbledore’s portrait`); this.ask.setAttribute('aria-expanded', 'false');
+    this.warm = 0; this.hot = false; this.host.classList.toggle('calls', reduce);
+    [['pointerenter', true], ['pointerleave', false]].forEach(([n, v]) => this.ask.addEventListener(n, () => { this.hot = v; wake(); }));
     this.note = Object.assign(document.createElement('div'), { className: 'dd-note' }); this.note.setAttribute('role', 'status');
     this.host.append(this.ask, this.note);
     addEventListener('pointermove', (e) => { if (this.on) this.ptr = [e.clientX, e.clientY]; }, { passive: true });
@@ -395,6 +401,7 @@ class Hall extends Stage {
   }
   paint() { if (!this.man && !lost) { this.man = portrait(innerWidth < 760 ? .6 : 1); wake(); } }
   speak() {
+    this.host.classList.remove('calls'); this.hailed = true;
     const i = clamp(Math.round(this.goal), 0, 4), now = performance.now() / 1000, words = TALES[i].split(' '), h = document.createElement('b'), p = document.createElement('p'), more = document.createElement('small');
     h.textContent = $('.node-t', this.jobs[i]).textContent;
     words.forEach((w, n) => { const s = document.createElement('span'); s.textContent = w; s.style.setProperty('--n', n); p.append(s, ' '); });
@@ -410,9 +417,11 @@ class Hall extends Stage {
     this.host.classList.remove('asked'); this.ask.setAttribute('aria-expanded', 'false');
     wake();
   }
+  hail(t) { this.hailed = true; this.stay = 7; this.since = t + .9; this.until = t + 2.2; this.host.classList.add('calls'); }
   watch(dt, t) {
     const g = this.sage, b = this.pic, rate = (r) => 1 - Math.exp(-dt * r);
     this.lean = reduce ? +this.talking : clamp(this.lean + (this.talking ? dt : -dt) / 1.15);
+    this.warm = reduce ? +this.hot : this.warm + (this.hot - this.warm) * rate(8); // his picture lights up under the pointer
     if (reduce) return;
     let u = 0, v = 0;
     if (this.ptr && b) { const r = this.host.getBoundingClientRect(); u = (this.ptr[0] - r.left - b.x - b.w / 2) / b.h; v = (this.ptr[1] - r.top - b.y - b.h * .4) / b.h; if (Math.hypot(u, v) < 1.05) this.stay = Math.max(this.stay, 3); }
@@ -460,6 +469,7 @@ class Hall extends Stage {
     this.watch(dt, t);
     const { s } = this, settle = (r) => 1 - Math.exp(-dt * r);
     if (this.open && this.gate < 1) this.gate = Math.min(1, this.gate + dt / 1.9);
+    if (!this.hailed && !reduce && this.gate === 1 && this.man) this.hail(t);
     this.want.forEach((v, i) => { s.joined[i] = reduce ? v : clamp(s.joined[i] + Math.sign(v - s.joined[i]) * dt * 1.5); });
     const d = this.goal - s.at, dir = Math.sign(d), here = Math.floor(s.at + (dir < 0 ? -1e-6 : 0)), shut = s.joined[clamp(here, 0, 3)] < .97 && Math.abs(s.at - Math.round(s.at)) < .26;
     let go = Math.abs(d) > .002 && !shut ? Math.min(Math.abs(d), dt * clamp(.55 + Math.abs(d) * .35, .55, 1.7)) : 0;
@@ -504,7 +514,7 @@ class Hall extends Stage {
     if (!this.man || x > w || x + pw < 0) return;
     const fine = clamp(Math.round(150 / q), 1, 4); // small: drawn larger and averaged down, so that the beard stays hair
     const u = clamp((this.wand.x - b.x - b.w / 2) / b.h, -1.6, 1.6), v = clamp((this.wand.y - b.y - b.h * .45) / b.h, -1.2, 1.2), near = this.wand.a * clamp(1.5 - Math.hypot(u, v) * .8), nap = 1 - ease(this.sage.wake), lamp = [-5.2 + nap * 1.6, 5.6 - nap * 3.4, 8.5].map((x, i) => mix(x, [u * 7.5, -v * 7, 7][i], near));
-    this.man.draw(pw * fine, ph * fine, q * fine, reduce ? 3 : t, this.sage, { ex: this.eye[0] * 3.2, ey: -this.eye[1] * 2, gain: dark() ? .74 : .84, lamp });
+    this.man.draw(pw * fine, ph * fine, q * fine, reduce ? 3 : t, this.sage, { ex: this.eye[0] * 3.2, ey: -this.eye[1] * 2, gain: (dark() ? .74 : .84) * (1 + .3 * this.warm), lamp });
     c.save();
     c.shadowColor = 'rgb(0 0 0 / .7)'; c.shadowBlur = .3 * q; c.shadowOffsetX = .1 * q; c.shadowOffsetY = .16 * q;
     c.imageSmoothingQuality = 'high'; c.drawImage(surface, 0, surface.height - ph * fine, pw * fine, ph * fine, x, y, pw, ph);
@@ -840,6 +850,9 @@ const start = () => {
   $$('.relic').forEach((el) => { const [make, o] = things[el.dataset.relic](); made[el.dataset.relic] = new Relic(el, make, o); });
   const hg = made.hourglass;
   if (hg) { const step = hg.step.bind(hg); hg.step = (dt, t) => { if (!reduce) hg.s.run = hg.to.run = (hg.s.run + dt) % 10.4; return step(dt, t); }; }
+
+  // The hourglass hops once by itself when its row comes into view, which shows that these things are loose
+  if (hg && !reduce) new IntersectionObserver(([e], io) => { if (e.isIntersecting && !root.classList.contains('map-in')) { io.disconnect(); setTimeout(() => { if (!hg.held) { hg.toss(); wake(); } }, 900); } }, { threshold: 1 }).observe(hg.host);
 
   const box = $('.pods');
   if (box) {

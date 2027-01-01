@@ -341,7 +341,7 @@
       <path class="ln" d="M65 45l2 3 2-3M71 45l2 3 2-3M68 51l2 3 2-3M65 57l2 2 2-2M71 57l2 2 2-2"/>
       <path d="M58 22 56 9 64 14Q70 12 76 14L84 9 82 22C85 33 77 38 70 38C63 38 55 33 58 22Z"/>
       <circle cx="64.6" cy="24" r="4.6"/><circle cx="75.4" cy="24" r="4.6"/><circle class="eye" cx="65" cy="24.4" r="2.2"/><circle class="eye" cx="75" cy="24.4" r="2.2"/><path d="M70 26l-2 4 2 3.500 2-3.500Z"/>
-      <g class="mail"><path d="M54 74H86V95H54Z"/><path class="ln" d="M54 74 70 86 86 74"/><circle class="seal" cx="70" cy="86" r="3.2"/></g></svg></div>`; // drawn in lines until the real one has been built (js/scenes/owl.js)
+      <g class="mail"><path d="M54 74H86V95H54Z"/><path class="ln" d="M54 74 70 86 86 74"/><circle class="seal" cx="70" cy="86" r="3.2"/></g></svg><b class="catch">${matchMedia('(hover: none)').matches ? 'Tap me' : 'Catch me'}</b></div>`; // drawn in lines until the real one has been built (js/scenes/owl.js)
     main.append(sky);
     const owl = $('.owl', sky);
     let flying = false, delivered = false;
