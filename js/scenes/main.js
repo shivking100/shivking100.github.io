@@ -1,11 +1,13 @@
-// Puts the engraved scenes on the page: the castle at the top and at Contact, the hall of staircases,
-// and the things you can turn, pour and open. Everything here is decoration on top of plain HTML: with
-// no WebGL the page keeps its line drawings (html.flat), and reduced motion gets one still frame each.
-import { gl, surface, engrave, copy, paint, upload, rgb, persp, look, M, T, RX, RY, RZ, at, mix, clamp, ease, TAU } from './engine.js?v=1';
-import * as relics from './relics.js?v=1';
-import * as castle from './castle.js?v=1';
-import * as stairs from './stairs.js?v=1';
-import * as cell from './cell.js?v=1';
+// Puts the scenes on the page: the castle at the top and at Contact, the hall of staircases, and the
+// things you can turn, pour and open. Everything here is decoration on top of plain HTML: with no WebGL
+// the page keeps its line drawings (html.flat), and reduced motion gets one still frame each.
+import { gl, surface, copy, upload, persp, look, M, T, S, RX, RY, RZ, at, mix, clamp, ease, TAU } from './engine.js?v=4';
+import * as relics from './relics.js?v=4';
+import * as stairs from './stairs.js?v=4';
+import * as cell from './cell.js?v=4';
+import * as keep from './keep.js?v=4';
+import { render } from './real.js?v=4';
+import { show, surfaces, loaded } from './matter.js?v=4';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,18 +34,20 @@ const tick = (now) => {
 };
 const wake = () => { if (!raf && !lost) { last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
 
-const theme = (el, tint = .5) => {
-  const c = getComputedStyle(el), v = (n) => rgb(c.getPropertyValue(n).trim()), bg = v('--bg');
-  return { bg, line: v('--fg'), night: bg[0] * .3 + bg[1] * .6 + bg[2] * .1 < .4, tint };
-};
-// Four-point stars flying apart; `age` runs 0..1
+const dark = () => root.dataset.theme !== 'light';
+// Stone and iron are photographs: wait for them, or go on without if they cannot be loaded
+let bare = false;
+const dressed = () => { if (loaded() || bare) return true; surfaces().catch((e) => { bare = true; console.warn('The scenes go without their photographed surfaces:', e.message); }).finally(wake); return false; };
+// What the things in the pictures stand on and in front of, built once
+let set = null;
+const scenery = () => { if (!set) { const g = relics.room(); set = { ...g, vao: upload(g.geo) }; } return set; };
+// Bright dust flying apart and falling; `age` runs 0..1
 const burst = (c, x, y, age, r, n = 9) => {
-  c.save(); c.translate(x, y); c.globalAlpha = 1 - age ** 2;
-  for (let i = 0; i < n; i++) {
-    const a = i * TAU / n + .4, d = r * (.25 + .75 * Math.sqrt(age)) * (i % 2 ? 1 : .68), s = r * .13 * (1 - age * .7), px = Math.cos(a) * d, py = Math.sin(a) * d;
-    c.beginPath();
-    for (let k = 0; k < 8; k++) { const q = k * TAU / 8, l = k % 2 ? s * .22 : s; c.lineTo(px + Math.cos(q) * l, py + Math.sin(q) * l); }
-    c.fill();
+  c.save(); c.translate(x, y); c.lineCap = 'round'; c.strokeStyle = c.fillStyle;
+  for (let i = 0; i < n * 5; i++) {
+    const a = i * 2.39996, v = .2 + .8 * ((i * .7549) % 1), d = r * v * (1 - (1 - age) ** 2.4), b = r * v * (1 - (1 - Math.max(0, age - .07)) ** 2.4), fall = r * .32 * age * age, s = r * .016 * (.5 + ((i * .37) % 1)) * (1 - age * .6);
+    c.globalAlpha = (1 - age) ** 1.3 * (.35 + .65 * ((i * .73) % 1)); c.lineWidth = Math.max(.7, s);
+    c.beginPath(); c.moveTo(Math.cos(a) * b, Math.sin(a) * b + fall); c.lineTo(Math.cos(a) * d + .1, Math.sin(a) * d + fall); c.stroke();
   }
   c.restore();
 };
@@ -120,50 +124,58 @@ class Relic extends Stage {
     this.s.wave = clamp(this.vy * .12 + Math.sin(t * 2.3) * .06 + this.lean[0] * .5, -.9, .9);
     return busy;
   }
-  tone() { this.th = theme(this.host, this.o.tint); this.look = paint(this.model.mats, this.th); if (this.shelf) this.shelfLook = paint(this.shelf.mats, this.th); }
   draw() {
-    if (!this.model) { const d = this.make(); this.model = { ...d, ...this.o.pose, vao: upload(d.geo) }; if (this.o.shelf) { const p = relics.plank(); this.shelf = { ...p, vao: upload(p.geo) }; } this.tone(); }
-    const d = this.model, { w, h, k, o } = this, asp = w / h, fov = .46, box = h - this.head * k; // `box`: the host's own height
+    if (!dressed()) return;
+    const { w, h, k, o } = this, room = scenery();
+    if (!this.model) {
+      const d = this.make(), m = [...relics.setMats]; d.mats.forEach((x, i) => { m[i] = x; });
+      this.model = { ...d, ...o.pose, vao: upload(d.geo), mats: m };
+      if (o.shelf) { const q = relics.plank(); this.shelf = { ...q, vao: upload(q.geo) }; m[19] = q.mats[0]; }
+    }
+    const d = this.model, asp = w / h, fov = .46, box = h - this.head * k; // `box`: the host's own height
     const fit = Math.max(d.fit, (d.wide || 0) * box / w) * (o.zoom || 1) * h / box, up = fit * (1 - box / h), dist = fit / Math.tan(fov / 2), eye = [0, up, dist];
     const y = o.shelf ? -.86 - d.base : d.y || 0, P = M(T(d.x || 0, y), RX((d.pitch || 0) + this.pitch + this.lean[1] * .3)), W = M(P, RZ(d.roll || 0), RY((d.yaw || 0) + this.yaw + this.lean[0] * .7));
-    const cam = { V: look(eye, [0, up, 0]), P: persp(fov, asp, .5, dist * 2), eye, far: dist * 2 }, fine = this.H < 210 ? 3.6 : 4.4;
-    const view = { sp: fine * k, edge: .78 * k, t: this.t, plate: (o.plate || 0) * (this.th.night ? .55 : 1), lift: .95, wash: .82 };
-    if (this.shelf) { // the plank is its own print, under the bottle
-      engrave(w, h, cam, [{ vao: this.shelf.vao, part: this.shelf.all, W: M(T(0, -.88), RX(.16)) }], { ...this.shelfLook, ...view });
-      copy(this.ctx, w, h);
-    }
-    const parts = d.draw(this.t, this.s, W);
-    engrave(w, h, cam, parts.map((x) => ({ vao: d.vao, ...x })), { ...this.look, ...view });
-    if (this.shelf) this.ctx.drawImage(surface, 0, surface.height - h, w, h, 0, 0, w, h); else copy(this.ctx, w, h);
+    const cam = { V: look(eye, [0, up, 0]), P: persp(fov, asp, .5, dist * 3), eye }, pic = o.room, parts = d.draw(this.t, this.s, W), list = parts.map((x) => ({ vao: d.vao, ...x })), from = (x, more) => list.push({ vao: room.vao, part: room[x], ghost: 1, ...more });
+    const F = M(P, T(0, d.base ?? -1)), night = dark();
+    if (this.shelf) { // the plank runs on into the next bottle's picture, and the back of the cupboard catches the shadow
+      list.push({ vao: this.shelf.vao, part: this.shelf.all, W: M(T(0, -.88), RX(.16)), shift: [o.shelf * w / h * 2 * Math.tan(fov / 2) * (dist - 1), 0] });
+      from('behind', { W: M(T(.3, .3, -1.05), S(2.6)), veil: 1 });
+    } else if (pic) { from('table', { W: F }); from('wall', { W: F }); if (pic === 'books') from('books', { W: F, ghost: 0 }); }
+    else if (d.lie) from('behind', { W: M(T(0, 0, d.lie), S(3)), veil: 1 });
+    else from('under', { W: M(F, S(2.3)), veil: 1 });
+    const far = o.shelf ? 9 : 1;
+    show(w, h, cam, list, {
+      mats: d.mats, lamp: [-4.2 * far, 5.4 * far, 5.6 * far], t: this.t, reach: pic ? 3.1 : 2.5, soft: pic ? .012 : .014,
+      ...(pic ? { room: [.115, .1, .09], light: [2.5, 2.2, 1.84], spot: 4.4, vig: 1.1, gain: night ? .86 : 1 } : { gain: night ? .8 : 1 }),
+      ...(d.glassy ? { pool: [...at(P, [.75, (d.base ?? -1) + .02, -.5]), .62], poolC: d.tint.map((x) => x * 4) } : {}),
+    });
+    copy(this.ctx, w, h);
     this.spot = (p, m = W) => { const [a, b, c] = at(m, p), f = h / 2 / Math.tan(fov / 2) / (dist - c); return [w / 2 + a * f, h / 2 - (b - up) * f]; };
-    if (d.mouth) this.lip = this.spot([0, d.mouth, 0], parts[1].W);
+    if (d.mouth) this.lip = this.spot([0, d.mouth, 0], parts[0].W);
     o.over?.(this, this.ctx);
   }
 }
-const css = (rgbs) => `rgb(${rgbs.map((v) => Math.round(v * 255)).join(' ')})`;
 
+// Steam: one soft puff, drawn many times as it rises and thins
+const puff = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; const f = g.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, .5], [.4, .24], [.75, .06], [1, 0]].forEach(([s, a]) => f.addColorStop(s, `rgb(226 214 196 / ${a})`)); g.fillStyle = f; g.fillRect(0, 0, 64, 64); return c; })();
 const steam = (st, c) => {
-  const [x, y] = st.spot([0, .7, 0]), u = st.h / 13;
-  c.strokeStyle = css(st.th.line); c.lineWidth = Math.max(1, st.k * 1.1); c.lineCap = 'round';
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) {
-    const a = (st.t * .22 + i * .23) % 1, x0 = x + (i - 2) * u * 1.05 + j * st.k * 4;
-    c.globalAlpha = Math.sin(a * Math.PI) * .75;
-    c.beginPath();
-    for (let q = 0; q <= 14; q++) { const v = q / 14; c.lineTo(x0 + Math.sin(v * 5 + st.t * 1.1 + i * 2) * u * .42 * (v + .3), y - (a * 2.4 + v * 1.9) * u); }
-    c.stroke();
+  const [x, y] = st.spot([0, .5, 0]), u = st.h / 11;
+  for (let i = 0; i < 26; i++) {
+    const a = (st.t * .13 + i * .6180) % 1, r = u * (.55 + a * 1.9), sway = Math.sin(a * 5.2 + st.t * .7 + i * 1.7) * u * (.2 + a * .8);
+    c.globalAlpha = Math.sin(Math.min(1, a * 1.15) * Math.PI) * .3;
+    c.drawImage(puff, x + Math.sin(i * 2.4) * u * 1.3 * (1 - a * .4) + sway - r, y - a * u * 6.2 - r, r * 2, r * 2);
   }
   c.globalAlpha = 1;
 };
 const sparks = (st, c) => {
+  if (reduce) return;
   const [x, y] = st.spot([0, 1.72, 0]);
-  c.fillStyle = css(rgb(getComputedStyle(st.host).getPropertyValue('--acc-t').trim()));
-  const age = (st.t * .5) % 1;
-  if (!reduce) burst(c, x, y, age, st.h * .3, 7);
+  c.fillStyle = dark() ? '#f3e2c0' : '#7c2a16';
+  burst(c, x, y, (st.t * .5) % 1, st.h * .34, 5);
 };
 
 /* ---------- the castle ---------- */
-let world = null;
-class Night extends Stage {
+class Keep extends Stage {
   constructor(section, view, o = {}) {
     super($('.night-in', section), 2.7e6);
     this.section = section; this.view = view; this.o = o; this.sky = $('.nt-sky', section); this.land = $('.nt-land', section);
@@ -179,11 +191,7 @@ class Night extends Stage {
     [this.sky.width, this.sky.height, this.land.width, this.land.height] = [this.sw, this.sh, this.w, this.h];
     this.frame = 0; this.v = this.view(this);
   }
-  tone() {
-    const c = getComputedStyle(this.section), v = (n) => rgb(c.getPropertyValue(n).trim());
-    this.th = { ...theme(this.section, .46), night: true }; this.top = v('--sky-top'); this.low = v('--sky-low');
-    this.look = paint(castle.MATS, this.th); this.frame = 0;
-  }
+  tone() { this.look = { light: dark() ? .92 : 1.18 }; this.frame = 0; }
   play() {
     const h = this.host, steer = (e) => { const r = h.getBoundingClientRect(); this.fly.aim = [e.clientX - r.left, e.clientY - r.top]; this.fly.until = performance.now() + 6000; this.aim2 = [this.fly.aim[0] / r.width - .5, this.fly.aim[1] / r.height - .5]; };
     h.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') steer(e); });
@@ -223,24 +231,30 @@ class Night extends Stage {
     if (locked) $('#cell')?.click();
     toast(locked ? 'You caught the winged key!\nThe cell further down is open.' : 'You caught the winged key again!');
   }
+  // Where the photo lies: its spire on v.x, v.tip, always covering the frame
+  place() {
+    const { W, H, v } = this, [tx, ty] = keep.TIP, [w, h] = keep.SIZE, s = Math.max(H * v.fill / 480, 1.06 * Math.max(v.x / (tx + 130), (W - v.x) / (w - tx), (H - v.tip) / (h - ty)));
+    return { s, x: v.x - tx * s, y: v.tip - ty * s };
+  }
+  paste(list, half, p, unit, from, gain) { // one flying thing, drawn in its own small square
+    const { k, lctx: c } = this, m = Math.round(half * 2 * unit * k), n = m * 2; // drawn at twice the size: its edges stay smooth
+    keep.flier(n, list, half, from, gain);
+    c.drawImage(surface, 2, surface.height - n + 2, n - 4, n - 4, p[0] * k - m / 2 + 1, p[1] * k - m / 2 + 1, m - 2, m - 2);
+  }
   draw(t) {
-    if (!world) world = castle.scene(upload);
+    if (!this.ready) { this.ready = false; this.loading ||= keep.load().then(() => { this.ready = true; wake(); }).catch((e) => { console.warn('The opening keeps its still picture:', e.message); this.section.classList.add('still'); }); return; }
     if (!this.look) this.tone();
     if (root.classList.contains('opening') && this.frame > 1 && t < this.born - .3) return; // the map is unfolding: leave it the time
-    const { w, h, k, v, fly: f, key: q } = this, tt = reduce ? 40 : t, sun = [v.moon[0] * w, h * (1 - v.moon[1]), Math.min(w * .11, h * v.moon[2])];
-    if (this.frame++ % 3 === 0) { // clouds are slow
-      const a = this.sk;
-      castle.sky(this.sw, this.sh, { t: tt, sp: 4.4 * k * a, top: this.top, low: this.low, line: this.th.line, moon: sun.map((x) => x * a) });
-      copy(this.sctx, this.sw, this.sh);
-    }
-    const dolly = this.o.play && !reduce ? 1 - ease((t - (this.born || t)) / 3.2) : 0;
-    const cam = world.camera(w, h, { x: v.x * k, tip: v.tip * k, sea: v.sea * k, push: this.push * .5 + dolly * .3, dx: this.look2[0] * 1.6, dy: -this.look2[1] * .7 + (this.rise || 0) * v.lift });
-    const size = clamp(this.W / 1300, .5, 1), s = {};
-    s.rider = { p: world.unproject(cam, h, f.p[0] * k, f.p[1] * k, 16), dir: f.dir, turn: f.turn, vx: f.v[0] / 420, vy: -f.v[1] / 420, k: v.rider * size };
-    if (this.o.play && q.p && q.out <= 0 && !reduce) s.key = { p: world.unproject(cam, h, q.p[0] * k, q.p[1] * k, 17), k: .46 * size + .06, yaw: Math.sin(t * 1.7) * .7, roll: Math.sin(t * 2.3) * .2 };
-    engrave(w, h, cam, world.list(tt, s), { ...this.look, sp: 4.2 * k, edge: .7 * k, t: tt, light: [-.78, .42, .3], lift: .86, fog: [46, 118], fogC: this.low, sea: 1, glint: [sun[0], w * .06, .6] });
-    copy(this.lctx, w, h);
-    this.lctx.fillStyle = css(this.th.line);
+    const { w, h, k, v, fly: f, key: q } = this, tt = reduce ? 40 : t, at0 = this.place(), dolly = reduce ? 0 : 1 - ease((t - (this.born || t)) / 3.6);
+    const go = 1 + this.push * .16 + dolly * .07 + (this.rise || 0) * .05, cx = v.x, cy = v.tip + 300 * at0.s, sway = reduce ? [0, 0] : [Math.sin(t * .21) * .12, Math.sin(t * .17) * .1];
+    const o = { s: at0.s * go * k, x: (cx + (at0.x - cx) * go) * k, y: (cy + (at0.y - cy) * go) * k, look: [(this.look2[0] + sway[0]) * 30, (this.look2[1] + sway[1] + (this.rise || 0) * 1.4) * 15], zoom: this.push * .3 + dolly * .16 + (this.rise || 0) * .1, t: tt, light: this.look.light };
+    if (this.frame++ % 2 === 0) { const a = this.sk; keep.sky(this.sw, this.sh, { ...o, s: o.s * a, x: o.x * a, y: o.y * a }); copy(this.sctx, this.sw, this.sh); }
+    keep.land(w, h, o); copy(this.lctx, w, h);
+    const size = clamp(this.W / 1300, .56, 1), lit = (p) => [clamp((W2(.36) - p[0]) / 300, -1, 1), clamp((p[1] - this.H * .2) / 300, 0, 1)], W2 = (x) => x * this.W;
+    keep.rooks(this.lctx, (o.x + 742 * o.s), (o.y + 262 * o.s), o.s, tt);
+    if (q.p && q.out <= 0 && !reduce) this.paste(keep.key(t, Math.sin(t * 1.7) * .7, Math.sin(t * 2.3) * .2), 1.9, q.p, 21 * size, lit(q.p), 2.2);
+    this.paste(keep.rider(tt, { dir: f.turn ?? 1, vx: f.v[0] / 420, vy: -f.v[1] / 420 }), 2.5, f.p, 46 * size, lit(f.p), .4);
+    this.lctx.fillStyle = '#efe3c8';
     this.pops.forEach((p) => burst(this.lctx, p.p[0] * k, p.p[1] * k, clamp((t - p.t) / .9), 90 * k, 14));
     if (!this.shown) { this.shown = true; this.section.classList.add('lit'); }
   }
@@ -251,9 +265,10 @@ const views = {
     const em = $('h1 em', n.section), tx = em.firstChild, i = tx.data.indexOf(' '), r = document.createRange(), o = n.host.getBoundingClientRect();
     r.setStart(tx, i); r.setEnd(tx, i + 1);
     const g = r.getBoundingClientRect(), b = em.getBoundingClientRect(), slim = n.W < 760;
-    return { x: g.left + g.width / 2 - o.left, tip: b.top - o.top + b.height * .16, sea: n.H * (slim ? .6 : .735), moon: slim ? [.31, .235, .046] : [.25, .455, .082], roam: slim ? [.24, .035] : [.17, .1], key: slim ? [.5, .67, .34, .025] : [.37, .42, .09, .08], rider: 1, lift: 0 };
+    return { x: g.left + g.width / 2 - o.left, tip: b.top - o.top + b.height * .47, fill: slim ? .5 : .62, moon: slim ? [.36, .5] : [.2, .44], roam: slim ? [.26, .05] : [.14, .06], key: slim ? [.62, .6, .26, .03] : [.44, .53, .07, .07] };
   },
-  contact: (n) => { const slim = n.W < 760; return { x: n.W * (slim ? .74 : .77), tip: n.H * (slim ? .13 : .165), sea: n.H * (slim ? .82 : 1.04), moon: slim ? [.2, .2, .052] : [.5, .27, .072], roam: slim ? [.28, .03] : [.1, .05], rider: .8, lift: 3 }; },
+  // Closer, from below: the letter lies to the left of it
+  contact: (n) => { const slim = n.W < 760; return { x: n.W * (slim ? .66 : .765), tip: n.H * (slim ? .1 : .13), fill: slim ? .62 : .94, moon: slim ? [.24, .16] : [.5, .17], roam: slim ? [.2, .03] : [.12, .05] }; },
 };
 
 /* ---------- the hall of staircases ---------- */
@@ -277,13 +292,13 @@ class Hall extends Stage {
     const stacked = Math.abs(a.top - b.top) > 4;
     this.slim = this.s.slim = stacked && this.W < 620; // phones follow the wizard from landing to landing
     this.pitch = this.slim ? Math.min(this.W * .74, 320) : stacked ? this.W / 5.3 : b.left - a.left;
-    if (this.th) this.hang();
+    if (this.scene) this.hang();
   }
   // Doors big enough to close off the whole view, standing between the reader and the hall
   hang() {
     const z = 12, u = (30 - z) / (this.pitch * 6), w = this.W * u / 2 + .1, h = this.H * u + .3;
     if (this.door) this.door.old = true;
-    const g = stairs.leaf(w, h, 16);
+    const g = stairs.leaf(w, h, stairs.MATS.length);
     this.door = { vao: upload(g.geo), all: g.all, w, h, z };
   }
   read(jump) {
@@ -309,25 +324,25 @@ class Hall extends Stage {
     this.eye = this.eye.map((v, i) => mix(this.aim[i], v, Math.exp(-dt * 3)));
     return !reduce;
   }
-  tone() { this.th = theme(this.host, .5); this.look = paint([...stairs.MATS, ...Array(16 - stairs.MATS.length), ...stairs.DOOR_MATS], this.th); }
   draw(t) {
-    if (!this.scene) { this.scene = stairs.scene(upload); this.tone(); this.hang(); }
+    if (!dressed()) return;
+    if (!this.scene) { this.scene = stairs.scene(upload); this.hang(); }
     const { w, h, k, s, pitch } = this, slim = this.slim, u = pitch / 5;
     const cam = this.scene.camera(w, h, { pitch: pitch * k, focus: slim ? this.focus : null, base: (slim ? 2.35 : 1.7) * u * k, dx: this.eye[0] * 2.6, dy: -this.eye[1] * 1.6 });
-    const list = this.scene.list(t, s), g = this.gate;
+    const who = this.scene.path(this.focus), list = this.scene.list(t, s), g = this.gate, aim = slim ? [stairs.X(this.focus), stairs.Y(this.focus) + 1, -1] : [0, 3.4, -1];
     if (g < 1) {
       const { vao, all, w: a, h: b, z } = this.door, e = ease(g) * 1.95, x = cam.eye[0] + (w / 2 - cam.cx) * (30 - z) / cam.f, y = cam.eye[1] - cam.cy * (30 - z) / cam.f - .1;
-      list.push({ vao, part: all, W: M(T(x - a, y, z), RY(-e)) }, { vao, part: all, W: M(T(x + a, y, z), RY(Math.PI + e), T(0, 0, 0)) });
+      list.push({ vao, part: all, W: M(T(x - a, y, z), RY(-e)), ghost: 1 }, { vao, part: all, W: M(T(x + a, y, z), RY(e), S(-1, 1, 1)), ghost: 1 });
     }
-    engrave(w, h, cam, list, { ...this.look, sp: 4 * k, edge: .72 * k, t, light: [-.6, .6, .5], lift: .88, fog: [28.5, 50], fogC: this.th.bg });
+    show(w, h, cam, list, { mats: [...stairs.MATS, ...stairs.DOOR_MATS], lamp: [aim[0] - 34, aim[1] + 46, aim[2] + 48], aim, reach: slim ? 5.5 : 14.5, map: slim ? 1024 : 2048, soft: slim ? .007 : .0034, t, gain: dark() ? .72 : .95, light: [2.5, 2.14, 1.7], room: [.078, .07, .068], spot: slim ? 14 : 27, spotAt: [who[0] - 1, who[1] + 1.6, 0], vig: .5 });
     copy(this.ctx, w, h);
     const age = (t - this.puff) / .8;
-    if (age < 1 && !reduce) { const p = this.scene.path(s.at), q = 30 - p[2]; this.ctx.fillStyle = css(this.th.line); burst(this.ctx, cam.cx + cam.f * (p[0] - cam.eye[0]) / q, h - cam.cy - cam.f * (p[1] + .8 - cam.eye[1]) / q, clamp(age), pitch * .34 * k, 12); }
+    if (age < 1 && !reduce) { const p = this.scene.path(s.at), q = 30 - p[2]; this.ctx.fillStyle = '#efe0c2'; burst(this.ctx, cam.cx + cam.f * (p[0] - cam.eye[0]) / q, h - cam.cy - cam.f * (p[1] + .8 - cam.eye[1]) / q, clamp(age), pitch * .34 * k, 12); }
   }
 }
 
 /* ---------- the potion cupboard ---------- */
-const TINTS = ['#ab3a30', '#c48a3e', '#94566e', '#9b978a', '#bd6536', '#cdb684'];
+const TINTS = ['#a8281f', '#c07a24', '#74304a', '#8b8674', '#a84a1c', '#c3a25c'];
 const KINDS = ['round', 'cone', 'prism', 'gourd', 'jar', 'squat'];
 const wet = (pod, on) => $$('.tags li', pod).forEach((li) => li.classList.toggle('wet', on));
 const pour = async (st) => {
@@ -375,9 +390,10 @@ class Cupboard {
   print() { // both leaves are still pictures; CSS swings them
     const W = this.box.clientWidth / 2, H = this.box.clientHeight, k = Math.min(devicePixelRatio, 1.5, Math.sqrt(1.4e6 / (W * H))), w = Math.round(W * k), h = Math.round(H * k);
     if (!w || !h || lost || !this.wrap.isConnected) return;
+    if (!loaded() && !bare) { surfaces().catch(() => { bare = true; }).finally(() => this.print()); return; }
     const u = 6 / Math.min(W, H), g = stairs.leaf(W * u, H * u), vao = upload(g.geo), D = 40, f = k / u * D;
     const cam = { eye: [0, 0, D], far: 80, V: look([0, 0, D], [0, 0, 0]), P: [2 * f / w, 0, 0, 0, 0, 2 * f / h, 0, 0, 0, 0, -81 / 79, -1, 0, 0, -160 / 79, 0] };
-    engrave(w, h, cam, [{ vao, part: g.all, W: T(-W * u / 2, -H * u / 2, 0) }], { ...paint(stairs.DOOR_MATS, theme(this.box, .5)), sp: 4.4 * k, edge: .8 * k, t: 0, lift: .8 });
+    show(w, h, cam, [{ vao, part: g.all, W: T(-W * u / 2, -H * u / 2, 0) }], { mats: stairs.DOOR_MATS, lamp: [-26, 40, 52], reach: Math.max(W, H) * u * .6, map: 2048, soft: .004, gain: dark() ? .8 : 1 });
     this.leaves.forEach((c, i) => { c.width = w; c.height = h; const x = c.getContext('2d'); if (i) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(surface, 0, surface.height - h, w, h, 0, 0, w, h); });
     gl.deleteVertexArray(vao);
   }
@@ -393,7 +409,7 @@ class Cupboard {
 // The door is a weight on a hinge: it is pushed, drags, strikes the stone and bounces. #cell (js/map.js)
 // decides whether it should be open; this class follows the figure's `free` class. The photo stays as it
 // is: bars, shadows and tone are laid over it.
-const PAD = [.42, .14, .2, .22], WIDE = 1.34, PLAY = .03, LINKS = 11, INK = { bg: rgb('#17120e'), line: rgb('#ecdfc4'), night: true, tint: .45 };
+const PAD = [.42, .14, .2, .22], WIDE = 1.34, PLAY = .03, LINKS = 11;
 class Cell extends Stage {
   constructor(me) {
     const frame = $('.me-f', me), photo = $('img', frame), box = Object.assign(document.createElement('div'), { className: 'me-in' });
@@ -539,7 +555,7 @@ class Cell extends Stage {
     const cast = (p) => { const k = (l[2] - zp) / (l[2] - p[2]); return [(e[0] + (l[0] + (p[0] - l[0]) * k - e[0]) * cam + 1) * u, (hy - e[1] - (l[1] + (p[1] - l[1]) * k - e[1]) * cam) * u, k * cam * u]; };
     c.clearRect(0, 0, w, h);
     c.fillStyle = `rgb(12 9 6 / ${mix(.08, 0, ease(o))})`; c.fillRect(0, 0, w, h);
-    c.fillStyle = c.strokeStyle = 'rgb(10 7 5 / .66)';
+    c.fillStyle = `rgb(10 7 5 / ${mix(.66, .42, ease(o))})`;
     c.beginPath(); c.rect(-9, -9, w + 18, h + 18); d.hole.forEach((p, i) => { const [x, y] = cast([p[0], p[1], 0]); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.closePath(); c.fill('evenodd');
     // one path per thickness would darken where bars cross, so they go through a mask first
     const m = this.mask ||= document.createElement('canvas'), g = m.getContext('2d');
@@ -547,12 +563,16 @@ class Cell extends Stage {
     g.clearRect(0, 0, w, h); g.strokeStyle = '#0a0705'; g.lineCap = 'butt';
     d.shade.forEach(([p, q, r]) => { const a = cast(at(D, p)), b = cast(at(D, q)); g.lineWidth = Math.max(.8, r * (a[2] + b[2])); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); });
     if (this.links) { g.lineWidth = .03 * u * 1.3; g.setLineDash([.05 * u, .02 * u]); g.beginPath(); this.links.forEach((n, i) => { const [x, y] = cast(n.p); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); }
-    c.globalAlpha = .58; c.drawImage(m, 0, 0); c.globalAlpha = 1;
+    c.globalAlpha = .62; c.drawImage(m, 0, 0); c.globalAlpha = 1;
+    const pool = c.createRadialGradient(w * .56, h * .44, w * .12, w * .5, h * .5, h * .74); // the lamp does not reach the corners
+    pool.addColorStop(0, 'rgb(9 8 9 / 0)'); pool.addColorStop(1, `rgb(9 8 9 / ${mix(.86, .5, ease(o)).toFixed(2)})`); c.fillStyle = pool; c.fillRect(0, 0, w, h);
     if (this.walk > 0 && this.walk < 4.2) { c.fillStyle = 'rgb(6 5 5 / .8)'; this.passer(c, 2 - this.walk, u, h, t); }
   }
-  tone() { this.look = paint(cell.MATS, INK); }
+  fetch() { this.loading ||= this.load().catch((e) => console.warn('The cell keeps its drawn bars:', e.message)); }
+  async load() { this.tex = await surfaces(); wake(); }
   draw(t) {
-    if (!this.model) { const d = cell.doorway(this.hy); this.model = { ...d, vao: upload(d.geo) }; this.tone(); this.drape(0, this.gate()); if (!this.lamp) this.step(0, t); }
+    if (!this.tex) { this.fetch(); return; }
+    if (!this.model) { const d = cell.doorway(this.hy); this.model = { ...d, vao: upload(d.geo) }; this.drape(0, this.gate()); if (!this.lamp) this.step(0, t); }
     const { model: d, v, cw, ch, k } = this, D = this.gate(), cam = cell.camera(this.hy, PAD, this.eye), u = this.W / 2 * k;
     const list = [{ part: d.wall }, { part: d.door, W: D }, { part: d.bolt, W: M(D, T(d.w - .025 - v.bolt * .1, d.lock[1], .045)) }];
     if (v.key > .001) {
@@ -560,7 +580,7 @@ class Cell extends Stage {
       list.push({ part: d.key, W: M(D, T(d.lock[0] + far * .5, d.lock[1] - far * 1.15 + Math.sin(far * Math.PI) * .12, d.lock[2] - .06 + near * .2 + far * 1.1), RX(far * -.9), RZ(-v.turn * Math.PI * .5 + far * 1.4)) });
     }
     if (this.links) for (let i = 0; i < LINKS; i++) list.push({ part: d.chain, W: cell.hang(this.links[i].p, this.links[i + 1].p, i) });
-    engrave(cw, ch, cam, list.map((x) => ({ vao: d.vao, ...x })), { ...this.look, sp: 3.6 * k, edge: .72 * k, t, lift: .62, dim: .5, tone: 1, light: [this.lamp[0] * .44, this.lamp[1] * .44, .36] });
+    render(cw, ch, cam, list.map((x) => ({ vao: d.vao, ...x })), { mats: cell.MATS, tex: this.tex, lamp: this.lamp, light: [5.2, 4.6, 3.9], room: [.1, .098, .1], rim: [-.85, .3, .45], rimLight: [.2, .19, .18], shadow: .95, aim: [.12, .06, 0], gain: 1 });
     const c = this.ctx;
     copy(c, cw, ch);
     const ox = PAD[0] * u, oy = PAD[2] * u;
@@ -569,7 +589,7 @@ class Cell extends Stage {
     this.dust.forEach((p) => { c.globalAlpha = (1 - p.t / p.s) * .8; c.beginPath(); c.arc(ox + (p.x + 1) * u, oy + (this.hy - p.y) * u, p.r * u, 0, TAU); c.fill(); });
     c.globalAlpha = 1;
     this.shadows(D, t);
-    const o = ease(clamp(this.a / 1.15)), f = [1 - o, .38 * (1 - o), 1.03, mix(1.3, 1, o)].map((x) => x.toFixed(2)).join();
+    const o = ease(clamp(this.a / 1.15)), f = [1 - o, .16 * (1 - o), 1.03, mix(1.16, 1, o)].map((x) => x.toFixed(2)).join();
     if (f !== this.filter) { const [a, b, x, y] = (this.filter = f).split(','); this.photo.style.filter = `grayscale(${a}) sepia(${b}) contrast(${x}) brightness(${y})`; }
     this.photo.style.translate = `${(this.eye[0] * .047 * this.W / 2).toFixed(1)}px ${(-this.eye[1] * .047 * this.W / 2).toFixed(1)}px`;
     if (!this.shown) { this.shown = true; this.me.classList.add('forged'); }
@@ -579,27 +599,27 @@ class Cell extends Stage {
 /* ---------- set the stage ---------- */
 const start = () => {
   surface.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; root.classList.add('flat'); });
-  new Night($('#top'), views.top, { play: true });
+  new Keep($('#top'), views.top, { play: true });
   const contact = $('#contact');
-  if (contact) new Night(contact, views.contact);
+  if (contact) new Keep(contact, views.contact);
   const hall = $('.stair');
   if (hall) new Hall(hall);
   const me = $('#me');
-  if (me) new Cell(me);
+  if (me) { const jail = new Cell(me), early = () => setTimeout(() => jail.fetch(), 1200); if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true }); } // its stone is there before the reader is
 
   const hot = (n = 3200) => (st) => { st.pace = 2.6; st.s.hot = 1; clearTimeout(st.cool); st.cool = setTimeout(() => { st.pace = 1; st.s.hot = 0; }, n); };
   const swig = async (st) => { if (st.busy) return; st.busy = true; st.to.pop = 1; await sleep(250); st.to.tip = 1; st.to.fill = .3; wake(); await sleep(1100); st.to.tip = 0; wake(); await sleep(500); st.to.pop = 0; st.rate.fill = .8; st.to.fill = 1; wake(); await sleep(800); st.rate.fill = 3; st.busy = false; };
   const things = {
     hourglass: () => [relics.hourglass, { state: { run: 1.5 }, click: (st) => { st.s.run = st.to.run = 9; st.turning = true; } }],
     broom: () => [relics.broom, { pose: { roll: .5, yaw: -.3, fit: 1.5, wide: 2.16, x: -.14, y: -.1 }, click: hot(1600) }],
-    flask: () => [relics.potion('cone', '#a3301f'), { click: swig }],
+    flask: () => [relics.potion('cone', '#a3301f'), { head: 70, click: swig }],
     wand: () => [relics.wand, { pose: { roll: -1.4, fit: .62, wide: 1.92 }, over: sparks, click: () => $('#wand')?.click() }],
-    orb: () => [relics.orb, { plate: .9, click: hot() }],
-    quill: () => [relics.quill, { plate: .9, click: hot() }],
-    cauldron: () => [relics.cauldron(), { plate: .9, click: hot(), over: steam }],
-    armillary: () => [relics.armillary, { plate: .9, click: hot() }],
-    vial: () => [relics.potion('round', '#8a4159'), { plate: .9, click: swig, state: { pop: 0, tip: 0 } }],
-    book: () => [relics.book(), { plate: .9, zoom: 1.12, state: { open: 0 }, meet: (st) => setTimeout(() => { st.to.open = 1; wake(); }, reduce ? 0 : 900), click: (st) => { st.to.open = st.to.open ? 0 : 1; } }],
+    orb: () => [relics.orb, { room: 'wall', click: hot() }],
+    quill: () => [relics.quill, { room: 'books', click: hot() }],
+    cauldron: () => [relics.cauldron(), { room: 'wall', click: hot(), over: steam }],
+    armillary: () => [relics.armillary, { room: 'books', click: hot() }],
+    vial: () => [relics.potion('round', '#74304a'), { room: 'books', click: swig, state: { pop: 0, tip: 0 } }],
+    book: () => [relics.book(), { room: 'books', zoom: 1.12, state: { open: 0 }, meet: (st) => setTimeout(() => { st.to.open = 1; wake(); }, reduce ? 0 : 900), click: (st) => { st.to.open = st.to.open ? 0 : 1; } }],
     hat: () => [relics.hat, {}],
     stone: () => [relics.stone, {}],
   };
@@ -610,7 +630,7 @@ const start = () => {
 
   const box = $('.pods');
   if (box) {
-    const bottles = $$('.flask').map((el, i) => { el.closest('.pod').style.setProperty('--liq', TINTS[i]); return new Relic(el, relics.potion(KINDS[i], TINTS[i]), { shelf: true, zoom: 1.06, head: 110, click: pour, state: { tip: 0, pop: 0 } }); });
+    const bottles = $$('.flask').map((el, i) => { el.closest('.pod').style.setProperty('--liq', TINTS[i]); return new Relic(el, relics.potion(KINDS[i], TINTS[i]), { shelf: i + 1, zoom: 1.06, head: 110, click: pour, state: { tip: 0, pop: 0 } }); });
     new Cupboard(box, bottles);
   }
   // Tabbing back up to a link that the paper has slid over: show it again
@@ -618,7 +638,7 @@ const start = () => {
   // The crystal ball stirs while a question is being answered
   $('#ask')?.addEventListener('submit', () => made.orb && hot(4200)(made.orb));
 
-  document.addEventListener('themechange', () => { stages.forEach((s) => { if (s.model || s.scene || s.look) s.tone(); }); if (!lost) { last = performance.now(); stages.forEach((s) => { if (s.on && s.w) s.draw(last / 1000); }); wake(); } });
+  document.addEventListener('themechange', () => { stages.forEach((s) => { if (s.model || s.scene || s.look) s.tone?.(); }); if (!lost) { last = performance.now(); stages.forEach((s) => { if (s.on && s.w) s.draw(last / 1000); }); wake(); } });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 };
 

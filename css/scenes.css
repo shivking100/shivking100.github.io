@@ -16,11 +16,11 @@
 .nt-sky,.nt-land{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 .lit :is(.nt-sky,.nt-land){opacity:1}
 .nt-land{pointer-events:none}
-html:is(.flat,:not(.js)) .night-in{background:url(../img/castle.webp) 62% 0/cover}
+html:is(.flat,:not(.js)) .night-in,.still .night-in{background:url(../img/night.webp) 70% 50%/cover}
 
 /* the header lies on the sky until the paper reaches it (js/fx.js) */
 .bar{transition:background-color .3s,border-color .3s}
-.over:not(.peek) .bar{background:linear-gradient(color-mix(in srgb,var(--sky-top) 88%,transparent) 55%,transparent) no-repeat;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.over:not(.peek) .bar{background:linear-gradient(color-mix(in srgb,var(--sky-top) 72%,transparent),transparent) no-repeat;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
 .over:not(.peek) #deploy-bar{background:#f3e6c8}
 
 /* ---------- the opening ---------- */
@@ -28,13 +28,14 @@ html:is(.flat,:not(.js)) .night-in{background:url(../img/castle.webp) 62% 0/cove
 #top .night-in{position:sticky;top:0}
 .night h1{position:absolute;inset:calc(var(--bar-h) + 1.6svh) 0 auto;font:700 min(13.9vw,25svh)/1 var(--plate);letter-spacing:-.01em;word-spacing:.06em;text-align:center;white-space:nowrap;color:var(--fg);pointer-events:none}
 .night h1 em{display:inline-block;padding:.02em .04em .2em}
+#top h1 em{color:transparent;background:linear-gradient(#f6ead0 34%,#cdbb9b 84%);-webkit-background-clip:text;background-clip:text}
 .night-tx{position:absolute;left:max(var(--s6),calc(50% - 588px));bottom:clamp(20px,4.2svh,44px);z-index:2;isolation:isolate}
-#top .night-tx::before{content:"";position:absolute;inset:-70px -100vw -60px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--sky-top) 82%,transparent) 48%)}
+#top .night-tx::before{content:"";position:absolute;inset:-70px -100vw -60px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--sky-top) 62%,transparent) 55%)}
 .night .h-say{max-width:none;margin:0 0 6px;font:600 clamp(1.65rem,3.3vw,3rem)/1.08 var(--news);letter-spacing:-.025em}
 .night .btn{color:var(--fg)}.night .btn:hover{color:var(--acc-t)}
 .night .btn.p{background:var(--fg);color:var(--bg)}.night .btn.p:hover{background:var(--acc);color:var(--on-acc)}
 .nt-hint{margin-top:8px;font:.85rem/1.4 var(--label);color:var(--mut)}
-.nt-hint .touch,html:is(.flat,:not(.js)) .nt-hint{display:none}
+.nt-hint .touch,html:is(.flat,:not(.js)) .nt-hint,.still .nt-hint{display:none}
 @media (hover:none){.nt-hint .touch{display:inline}.nt-hint .fine{display:none}}
 @media (prefers-reduced-motion:reduce){.nt-hint{display:none}}
 @media (max-width:760px){
@@ -90,17 +91,17 @@ html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
 /* ---------- coloured rooms between the paper ---------- */
 .band{isolation:isolate;color:var(--fg)}
 #main .band{padding:clamp(76px,8.5vw,128px) 0}
-.band-bg{position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:repeating-linear-gradient(0deg,rgb(0 0 0 / .2) 0 1px,transparent 1px 4px),var(--bg)}
-.band-bg::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 60% at 50% 45%,var(--bg) 35%,transparent)}
+.band-bg{position:absolute;z-index:-1;inset:0 calc(50% - 50vw);background:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent) 0 0),url("../img/stone.webp?v=1") 50% 0/620px,var(--bg)}
+.band-bg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0 / .42),transparent 22% 78%,rgb(0 0 0 / .42))}
 .band-bg i:first-child{top:-1px}
 .band-bg i:last-child{bottom:-1px;rotate:180deg}
-.band.red{--bg:#3a0e10;--bg2:#541a1b;--card:#3a0e10;--fg:#f3e2c6;--mut:#dcbda7;--bd:#80403a;--acc:#eda288;--acc2:#f3e2c6;--acc-t:#f3b199;--on-acc:#3a0e10;--warn:#eec48a}
+.band.red{--bg:#211a18;--bg2:#3a2d28;--card:#211a18;--fg:#f0e3cb;--mut:#cfc0ab;--bd:#6d5b50;--acc:#e7a58b;--acc2:#f0e3cb;--acc-t:#f0b6a0;--on-acc:#211a18;--warn:#e6c08c}
 .band.oak{--bg:#392417;--bg2:#523724;--card:#392417;--fg:#f3e4c9;--mut:#dcc6a8;--bd:#80624a;--acc:#eda288;--acc2:#f3e4c9;--acc-t:#f3b89f;--on-acc:#392417;--warn:#eec48a}
-[data-theme="dark"] .band.red{--bg:#2a090b}
+[data-theme="dark"] .band.red{--bg:#161110}
 [data-theme="dark"] .band.oak{--bg:#2d1b10}
 
 /* the hall: full width, its landings stand over the job columns */
-.stair{position:relative;height:clamp(300px,37.5vw,486px);margin:var(--s5) calc(50% - 50vw) 0;cursor:pointer}
+.stair{position:relative;height:clamp(300px,37.5vw,486px);margin:var(--s5) calc(50% - 50vw) 0;cursor:pointer;-webkit-mask:linear-gradient(transparent,#000 9% 88%,transparent);mask:linear-gradient(transparent,#000 9% 88%,transparent)}
 @container run (max-width:819.98px){.stair{height:min(96vw,400px)}.js:not(.flat) .run .jobs{padding-left:0}}
 @media (min-width:620px){@container run (max-width:819.98px){.stair{height:39vw}}}
 .band .run{overflow:visible}
@@ -138,6 +139,7 @@ html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
 .contact .letter{margin:0 0 var(--s4)}
 .contact .night-tx .btn.p{background:var(--fg);color:var(--bg)}.contact .night-tx .btn.p:hover{background:var(--acc);color:var(--on-acc)}
 .contact .night-tx .btn:not(.p):hover{color:var(--acc-t)}
+footer a{color:inherit;text-underline-offset:3px}
 html:not(.peek) footer{border:0;background:#0c0b0d;color:#cbbfae}
 [data-theme="light"]:not(.peek) footer{background:#1b191d;color:#d8ccba}
 @media (max-width:640px){html:not(.peek) footer{padding-inline:var(--s4) 80px;text-align:left}} /* clear of the round buttons */

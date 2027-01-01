@@ -900,7 +900,7 @@ html:not(.js) .me .btn,html:not(.js) .plan-top button{display:none}
 [data-theme="light"]{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0 0.08 .5 0 0 0 -.17'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .46' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0 0.08 .55 0 0 0 -.24'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url%28%23a%29'/%3E%3Crect width='800' height='800' filter='url%28%23b%29'/%3E%3C/svg%3E");--edge:rgb(88 48 14 / .34);--fold-v:linear-gradient(90deg,transparent calc(33.3% - 16px),rgb(88 48 14 / .09) calc(33.3% - 1px),rgb(255 244 218 / .26) 33.3%,transparent calc(33.3% + 3px),transparent calc(66.6% - 16px),rgb(88 48 14 / .09) calc(66.6% - 1px),rgb(255 244 218 / .26) 66.6%,transparent calc(66.6% + 3px));--fold-h:linear-gradient(transparent calc(100% - 19px),rgb(88 48 14 / .09) calc(100% - 4px),rgb(255 244 218 / .26) calc(100% - 3px),transparent);}
 body{background:var(--fold-v),var(--fold-h) 0 0/100% 1100px,var(--grain),var(--bg)}
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 0 clamp(50px,11vw,170px) var(--edge)}
-.bar,.sheet :is(b,u){background:var(--grain),var(--bg)}
+.bar{background:var(--grain),var(--bg)}
 .me img{filter:grayscale(1) sepia(.38) contrast(1.06) brightness(1.22)}
 
 /* section rules become a corridor on the map: two walls, a stair at the end */
@@ -1030,17 +1030,17 @@ html:not(.js) #music{display:none}
 .sheet{position:absolute;inset:-1px;--m:1.5;--pw:calc(25vw + 1px);transform-style:preserve-3d;transform-origin:50% 75%}
 .shut .sheet{--a:90deg;--f:-180deg;translate:0 -27%;scale:.86;rotate:-2.5deg;transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
 .sheet i{position:absolute;top:0;bottom:0;left:50%;width:calc(var(--pw) + .5px);margin-left:calc(var(--pw)/-2);transform-style:preserve-3d;transform:translate3d(calc((var(--n) - var(--m))*var(--pw)*cos(var(--a))*cos(var(--a))),0,calc((var(--m) - var(--n))*sin(var(--a))*(var(--pw)*cos(var(--a)) + 3px))) rotateY(calc(var(--a)*(1 + var(--s))))}
-.sheet :is(b,u){position:absolute;left:0;right:0;height:50%;box-shadow:inset 0 0 0 .5px rgb(70 42 18 / .3);text-decoration:none;font-weight:inherit;transform-style:preserve-3d}
-.sheet b{bottom:0}
+.sheet :is(b,u){background:linear-gradient(90deg,rgb(58 32 10 / .34),rgb(74 44 16 / .2) 7px,rgb(96 58 22 / .1) 34px calc(100% - 26px),rgb(255 241 208 / .3) calc(100% - 3px),rgb(255 241 208 / .1)),url(../img/paper.webp) calc(var(--n)*var(--pw)*-1) 0/900px,var(--bg);position:absolute;left:0;right:0;height:50%;box-shadow:inset 0 0 0 .5px rgb(70 42 18 / .3);text-decoration:none;font-weight:inherit;transform-style:preserve-3d}
+.sheet b{bottom:0;background-position:0 0,calc(var(--n)*var(--pw)*-1) 300px,0 0}
 .sheet u{top:0;transform-origin:50% 100%;transform:translateZ(.6px) rotateX(var(--f))}
 .sheet :is(b,u)::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(40 22 8 / .75),rgb(40 22 8 / .5));opacity:calc(sin(var(--a)*2)*(.45 + var(--s)*.3) + .05)}
 .sheet u::after{opacity:calc(sin(var(--a)*2)*(.45 + var(--s)*.3) - sin(var(--f))*.55 + .02)}
-.face{position:absolute;inset:0;transform:rotateY(180deg) translateZ(.8px);backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:size;background:var(--grain),var(--bg);text-align:center;box-shadow:inset 0 0 34px rgb(92 54 20 / .5),inset 3px 0 5px -2px rgb(255 244 214 / .6),2px 3px 0 -1px #a98c5c,3px 5px 0 -1px #5f4728,5px 7px 0 -2px #bfa273,6px 9px 0 -2px #5f4728,0 26px 50px rgb(0 0 0 / .6)}
-.face::before,.face::after{content:"";position:absolute;inset:3.4cqw;border:max(1.5px,.75cqw) solid;pointer-events:none}
-.face::after{inset:5.6cqw;border-width:1px}
-.face>*{position:absolute;left:9cqw;right:9cqw}
+.face{position:absolute;inset:0;transform:rotateY(180deg) translateZ(.8px);backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:size;border-radius:2px 4px 3px 5px;background:url(../img/map-paper.webp) 0 0/100% 100%,var(--bg);text-align:center;box-shadow:inset 1px 1px 1px rgb(255 240 206 / .5),inset -2px -2px 5px rgb(50 26 8 / .45),1px 2px 0 -.5px #9c7f52,2px 4px 1px -1px #4a3419,4px 6px 0 -1.5px #ab8d5e,5px 8px 1px -2px #43301a,7px 10px 0 -2.5px #97794c,10px 16px 14px rgb(0 0 0 / .55),22px 42px 70px rgb(0 0 0 / .65)}
+.face::before,.face::after{content:"";position:absolute;inset:4.4cqw;border:max(1.5px,.75cqw) solid;pointer-events:none;opacity:.9;-webkit-mask:url("../img/stone.webp?v=1") 0 0/190px;-webkit-mask-mode:luminance;mask:url("../img/stone.webp?v=1") 0 0/190px luminance}
+.face::after{inset:6.6cqw;border-width:1px}
+.face>*{position:absolute;left:9cqw;right:9cqw;mix-blend-mode:multiply;opacity:.88}
 .cv-n{top:max(9cqw,5cqh);font:700 min(17.5cqw,14.5cqh)/.92 var(--plate)}
-.cv-a{top:min(47cqw,35cqh);left:6.2cqw!important;right:6.2cqw!important;aspect-ratio:900/760;background:url(../img/map-cover.webp) 53% 30%/118%;-webkit-mask:linear-gradient(#000 68%,transparent 96%),linear-gradient(90deg,transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 68%,transparent 96%) intersect,linear-gradient(90deg,transparent,#000 9% 91%,transparent)}
+.cv-a{top:min(47cqw,35cqh);left:6.2cqw!important;right:6.2cqw!important;aspect-ratio:900/760;background:url(../img/map-cover.webp) 53% 30%/118%;filter:grayscale(.55) brightness(1.24) contrast(1.2);-webkit-mask:linear-gradient(#000 68%,transparent 96%),linear-gradient(90deg,transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(#000 68%,transparent 96%) intersect,linear-gradient(90deg,transparent,#000 9% 91%,transparent)}
 .cv-r{bottom:max(9.5cqw,4cqh);font:600 max(11px,min(5.6cqw,5cqh))/1.2 var(--label)}
 .cv-p{bottom:max(17cqw,8cqh);left:30cqw!important;right:auto!important;width:40cqw;height:min(40cqw,24cqh);fill:var(--fg);opacity:.85}
 @container (min-aspect-ratio:.62){.cv-p{display:none}} /* no room beside the castle */
