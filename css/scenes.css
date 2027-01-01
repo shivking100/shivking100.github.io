@@ -29,11 +29,11 @@ html:is(.flat,:not(.js)) .night-in,.still .night-in{background:url(../img/night.
 .night h1{position:absolute;inset:calc(var(--bar-h) + 1.6svh) 0 auto;font:700 min(13.9vw,25svh)/1 var(--plate);letter-spacing:-.01em;word-spacing:.06em;text-align:center;white-space:nowrap;color:var(--fg);pointer-events:none}
 .night h1 em{display:inline-block;padding:.02em .04em .2em}
 #top h1 em{color:transparent;background:linear-gradient(#f6ead0 34%,#cdbb9b 84%);-webkit-background-clip:text;background-clip:text}
-.night-tx{position:absolute;left:max(var(--s6),calc(50% - 588px));bottom:clamp(20px,4.2svh,44px);z-index:2;isolation:isolate}
+.night-tx{position:absolute;left:max(var(--s6),calc(50% - var(--page)/2 + var(--s6)));bottom:clamp(20px,4.2svh,44px);z-index:2;isolation:isolate}
 #top .night-tx::before{content:"";position:absolute;inset:-70px -100vw -60px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--sky-top) 62%,transparent) 55%)}
 .night .h-say{max-width:none;margin:0 0 6px;font:600 clamp(1.65rem,3.3vw,3rem)/1.08 var(--news);letter-spacing:-.025em}
 .night .btn{color:var(--fg)}.night .btn:hover{color:var(--acc-t)}
-.night .btn.p{background:var(--fg);color:var(--bg)}.night .btn.p:hover{background:var(--acc);color:var(--on-acc)}
+.night .btn.p{color:#2a190d}.night .btn.p:hover{color:#85190f}
 .nt-hint{margin-top:8px;font:.85rem/1.4 var(--label);color:var(--mut)}
 .nt-hint .touch,html:is(.flat,:not(.js)) .nt-hint,.still .nt-hint{display:none}
 @media (hover:none){.nt-hint .touch{display:inline}.nt-hint .fine{display:none}}
@@ -72,6 +72,10 @@ html:is(.flat,:not(.js)) .night-in,.still .night-in{background:url(../img/night.
 /* ---------- things you can turn ---------- */
 .relic{display:block;position:relative;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .relic:active{cursor:grabbing}
+.flask.loose{cursor:grab;-webkit-user-select:none;user-select:none}
+.holding,.holding *{cursor:grabbing!important}
+#air{position:fixed;inset:0;z-index:30;overflow:clip;pointer-events:none}
+.relic-up{position:absolute;left:0;top:0;will-change:transform}
 .relic-cv,.stair-cv{position:absolute;inset:0;width:100%;height:100%}
 html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
 .js:not(.flat) .tile-vz>svg.draw{display:none}
@@ -101,9 +105,23 @@ html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
 [data-theme="dark"] .band.oak{--bg:#2d1b10}
 
 /* the hall: full width, its landings stand over the job columns */
-.stair{position:relative;height:clamp(300px,37.5vw,486px);margin:var(--s5) calc(50% - 50vw) 0;cursor:pointer;-webkit-mask:linear-gradient(transparent,#000 9% 88%,transparent);mask:linear-gradient(transparent,#000 9% 88%,transparent)}
+.stair{position:relative;height:clamp(340px,44.5vw,574px);margin:var(--s5) calc(50% - 50vw) 0;cursor:pointer}
+.stair-cv{-webkit-mask:linear-gradient(transparent,#000 9% 92%,transparent);mask:linear-gradient(transparent,#000 9% 92%,transparent)}
 @container run (max-width:819.98px){.stair{height:min(96vw,400px)}.js:not(.flat) .run .jobs{padding-left:0}}
-@media (min-width:620px){@container run (max-width:819.98px){.stair{height:39vw}}}
+@media (min-width:620px){@container run (max-width:819.98px){.stair{height:46vw}}}
+/* Dumbledore: the picture is on the canvas, the button lies over it, the note is real text */
+.dd-ask{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;border-radius:2px}
+.dd-ask:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.dd-note{position:absolute;padding:clamp(14px,1.6vw,26px) clamp(16px,1.9vw,30px);background:#d8c093 url(../img/paper.webp) center/420px;color:#2a190d;font:400 1.2rem/1.45 var(--news);pointer-events:none;opacity:0;visibility:hidden;translate:0 -46%;rotate:-1.1deg;filter:drop-shadow(0 10px 14px rgb(0 0 0 / .5));clip-path:polygon(0 1.5%,9% 0,22% 1.6%,37% .3%,52% 1.8%,68% .4%,83% 1.5%,100% 0,99.2% 21%,100% 43%,99% 64%,99.8% 82%,98.8% 99%,84% 98.2%,69% 100%,51% 98.4%,35% 99.8%,18% 98.3%,1% 100%,.6% 78%,0 57%,1% 34%);transition:opacity .25s,translate .5s cubic-bezier(.2,.7,.2,1),visibility 0s .25s}
+.dd-note b{display:block;font-weight:600;font-size:1.35em;line-height:1.15}
+.dd-note p{margin:.45em 0 0;max-width:none}
+.dd-note small{display:block;margin-top:.7em;font-size:.82em;color:#5b3f26}
+.asked .dd-note{opacity:1;visibility:visible;translate:0 -50%;transition:opacity .45s .55s,translate .7s .55s cubic-bezier(.2,.7,.2,1),visibility 0s .55s}
+.dd-note :is(span,small){opacity:0}
+.asked .dd-note :is(span,small){animation:ink-in .5s calc(.95s + var(--n)*.09s) both}
+@keyframes ink-in{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+@media (max-width:619.98px){.dd-note{translate:0 6px;font-size:1rem;line-height:1.35;rotate:0deg}.asked .dd-note{translate:0 0}.dd-note small{margin-top:.4em}}
+@media (prefers-reduced-motion:reduce){.dd-note,.asked .dd-note{transition:none}.dd-note :is(span,small),.asked .dd-note :is(span,small){opacity:1;animation:none}}
 .band .run{overflow:visible}
 @container run (min-width:820px){.js:not(.flat) .run .jobs{padding-top:var(--s4)}}
 
@@ -129,15 +147,14 @@ html:is(.flat,:not(.js)) :is(.relic,.flask,.stair,.doors){display:none}
 #main .contact{margin:0;border:0;outline:0;text-align:left}
 #main .contact{--bg:#141214;--fg:#efe3c8;--mut:#cbbfae;background:linear-gradient(var(--sky-top),var(--sky-low) 72%)}
 [data-theme="light"] #main .contact{--bg:#242022;--fg:#f3e6c8}
-.contact .night-in{display:grid;align-items:center;padding:60px max(var(--s6),calc(50% - 588px)) 40px}
-#main .contact .night-tx{--bg:#e2cda3;--bg2:#d3ba8a;--fg:#2a190d;--mut:#573d25;--bd:#b3966a;--acc:#85190f;--acc-t:#85190f;--on-acc:#f6e8cb;position:relative;left:auto;right:auto;bottom:auto;width:min(620px,100%);padding:44px clamp(22px,4vw,52px) 40px;rotate:-1.4deg;color:var(--fg)}
+.contact .night-in{display:grid;align-items:center;padding:60px max(var(--s6),calc(50% - var(--page)/2 + var(--s6))) 40px}
+#main .contact .night-tx{--bg:#e2cda3;--bg2:#d3ba8a;--fg:#2a190d;--mut:#573d25;--bd:#b3966a;--acc:#85190f;--acc-t:#85190f;--on-acc:#f6e8cb;position:relative;left:auto;right:auto;bottom:auto;width:min(650px,100%);padding:44px clamp(22px,4vw,52px) 40px;rotate:-1.4deg;color:var(--fg)}
 .contact .night-tx::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);box-shadow:inset 0 0 70px rgb(110 66 22 / .38);clip-path:polygon(0 1.2%,7% .2%,16% 1.4%,28% .4%,41% 1.3%,55% 0,68% 1.2%,81% .2%,92% 1.4%,100% .6%,99.2% 14%,100% 29%,99% 46%,99.9% 62%,99.1% 79%,100% 99%,90% 99.4%,78% 98.4%,64% 100%,51% 98.8%,37% 99.8%,23% 98.6%,11% 100%,.4% 98.8%,1% 82%,0 66%,.9% 48%,.1% 31%,1% 15%)}
 .contact h2{margin-bottom:var(--s3);font-size:clamp(2.6rem,6.4vw,5.2rem)}
 .contact .night-tx>p:not(.sh){margin-bottom:12px;font-size:1.1rem}
 .contact .btn{margin:0 var(--s5) 0 0}
 .contact .sh{justify-content:flex-start}
-.contact .letter{margin:0 0 var(--s4)}
-.contact .night-tx .btn.p{background:var(--fg);color:var(--bg)}.contact .night-tx .btn.p:hover{background:var(--acc);color:var(--on-acc)}
+.contact .letter{margin:-14px 0 var(--s3) -10px}
 .contact .night-tx .btn:not(.p):hover{color:var(--acc-t)}
 footer a{color:inherit;text-underline-offset:3px}
 html:not(.peek) footer{border:0;background:#0c0b0d;color:#cbbfae}
@@ -169,3 +186,22 @@ html:not(.peek) footer{border:0;background:#0c0b0d;color:#cbbfae}
 .forged .w-h span{transition-delay:.9s} /* the headline waits for the door */
 .forged.free .w-h span{transition-delay:1.7s}
 @media (prefers-reduced-motion:reduce){.forged.me .w-h span{transition-delay:0s}}
+
+/* ---------- big screens: the page grows with the window instead of staying a narrow column ---------- */
+:root{--page:1240px}
+.wrap{max-width:var(--page)}
+@media (min-width:1500px){
+  :root{font-size:calc(100% + (min(100vw,2700px) - 1500px)*.006);--page:min(86vw,2300px);--bar-h:3.625rem;--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s7:2rem;--s8:3rem;--s9:4rem}
+  body{font-size:1rem}
+  svg.i{width:1.25rem;height:1.25rem}
+  .stair{height:calc(var(--page)*.464)}
+  .front .lead{font-size:min(3.35rem,2.95vw)}
+  .stats .relic{height:12.5rem}
+  .relic.wide{height:12.5rem}
+  .flask{height:18.2rem}
+  .cred .relic{width:11.9rem;height:11rem}
+  .tile:not(.t-full) .tile-vz{height:19.4rem}
+  .t-full .tile-vz .relic{min-height:20.6rem}
+  #main .contact .night-tx{width:40.6rem}
+  .letter{width:7.7rem}
+}

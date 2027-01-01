@@ -19,7 +19,7 @@ const FS = `${HEAD}precision highp sampler2DShadow;
 in vec3 vP,vN,vL,vG;in vec2 vU;in float vA;in vec4 vS;flat in int vM;out vec4 o;
 uniform vec4 uA[24],uB[24],uClip,uPool;uniform vec3 uEye,uLamp,uLc,uAmb,uFogC,uPoolC;uniform vec2 uFog,uShift,uRes;
 uniform float uShade,uGain,uT,uAmt,uReach,uSoft,uMap,uVig;uniform vec4 uSpot;
-uniform sampler2D uC0,uN0,uC1,uN1,uNz;uniform sampler2DShadow uSh;
+uniform sampler2D uC0,uN0,uC1,uN1,uNz;uniform sampler2DShadow uSh,uSh2;uniform mat4 uS2;uniform vec4 uWand;uniform vec3 uWandC;
 float nz(vec2 p){return texture(uNz,p).r;}
 float hash(float n){return fract(sin(n*91.345)*4375.85);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -31,6 +31,14 @@ float shade(){
   float a=ign(gl_FragCoord.xy)*6.2832,s=0.;
   for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.),t=float(i)*2.39996+a;s+=texture(uSh,vec3((q.xy+vec2(cos(t),sin(t))*r*uSoft)*uMap,q.z-.0006));}
   return mix(1.,s/20.,e.x*e.y);
+}
+// The second light, carried by the pointer: it casts shadows of its own
+float shade2(){
+  vec4 s4=uS2*vec4(vP,1.);if(s4.w<=.2)return 1.;
+  vec3 q=s4.xyz/s4.w*.5+.5;if(q.x<=.01||q.y<=.01||q.x>=.99||q.y>=.99)return 1.;
+  float a=ign(gl_FragCoord.xy+3.)*6.2832,s=0.;
+  for(int i=0;i<12;i++){float r=sqrt((float(i)+.5)/12.),t=float(i)*2.39996+a;s+=texture(uSh2,vec3(q.xy+vec2(cos(t),sin(t))*r*.0055,q.z-.0007));}
+  return s/12.;
 }
 // What shiny things reflect: a dark room with a tall leaded window on the left and a faint one on the right
 float pane(vec3 R,vec3 C,vec2 s,float b){
@@ -126,6 +134,11 @@ void main(){
   c+=min(F0*a2/(3.14159*D*D)*g,vec3(6.))*nl*sh*uLc*sun*smoothstep(.16,.5,rough)*.6;
   c+=env(R,rough)*F*mix(.35,1.,vA)*(k==10||k==18||k==3?.3:1.)*mix(.45+.55*sh,1.,.4);
   if(uPool.w>0.){vec3 q=(vP-uPool.xyz)/uPool.w;c+=df*uPoolC*exp(-dot(q,q)*2.2)*(1.-sh*.75);} // light that has come through a coloured bottle
+  if(uWand.w>0.){
+    vec3 q=uWand.xyz-vP;float d=dot(q,q),x=d/(uWand.w*uWand.w);vec3 l=q*inversesqrt(d);float m=dot(N,l);if(k==10||k==18)m=(m+.25)/1.25;
+    if(m>0.&&x<1.){float y=(1.-x)*(1.-x)/(.3+x*3.2)*shade2();vec3 h2=normalize(l+V);float n2=max(dot(N,h2),0.),D2=n2*n2*(a2-1.)+1.;
+      c+=uWandC*m*y*(df+min(F0*a2/(3.14159*D2*D2)*.25/max(nv+m*(1.-nv),.1),vec3(4.))*smoothstep(.12,.5,rough)*.6);}
+  }
   c*=mix(.5,1.,vA);
   c=mix(c,uFogC,smoothstep(uFog.x,uFog.y,length(uEye-vP)));
   vec2 e=gl_FragCoord.xy/uRes-.5;c*=1.-uVig*dot(e,e);
@@ -133,17 +146,21 @@ void main(){
 }`;
 
 const N = 2048, WIDE = [0, 1, 0, 1e6];
-let P, S, shF, shT, tex = null, loading = null;
+let P, S, shF, shT, shF2, shT2, tex = null, loading = null;
 const ready = () => {
   if (P) return;
   P = program(VS, FS); S = program(DARK_V, DARK_F);
-  shT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shT);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, N, N);
+  [shT, shF] = depth(N);
+};
+const depth = (n) => { // a square to draw shadows into
+  const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, n, n);
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
-  shF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shF);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shT, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
   gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return [t, f];
 };
 // The photographed stone and iron, shared by every scene
 export const surfaces = () => (loading ||= (async () => {
@@ -158,17 +175,22 @@ const plain = (...c) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTUR
 
 // Draw `list` of { vao, part, W, pass, cull, clip, amt, ghost } into the lower-left w x h pixels of the GL canvas.
 // pass: 0 solid, 1 glass behind, 2 liquid, 3 glass in front; ghost: casts no shadow.
-// o: { mats, lamp, aim, reach, light, room, gain, t, soft, map, fog, fogC, pool, poolC, shift, vig }; reach: how far round `aim` shadows are cast
+// o: { mats, lamp, aim, reach, light, room, gain, t, soft, map, fog, fogC, pool, poolC, shift, vig, wand }; wand: a second light with shadows, { at, r: how far it reaches, c: colour }; reach: how far round `aim` shadows are cast
 export const show = (w, h, cam, list, o) => {
   ready();
   size(w, h); target(w, h);
   const aim = o.aim || [0, 0, 0], r = o.reach || 2.4, far = Math.hypot(...o.lamp.map((x, i) => x - aim[i])), sm = mul(persp(2 * Math.asin(Math.min(.9, r / far)), 1, Math.max(.2, far - r * 1.5), far + r * 1.5), look(o.lamp, aim)), m = o.map || 1024;
   const all = [0, 1, 2, 3].flatMap((k) => list.filter((d) => (d.pass || 0) === k));
   gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.SCISSOR_TEST);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.viewport(0, 0, m, m); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, m, m); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
-  gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uS, false, sm); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
-  all.forEach((d) => { if (d.ghost || d.pass === 1 || d.pass === 3) return; gl.bindVertexArray(d.vao); gl.uniformMatrix4fv(S.u.uW, false, d.W || I); gl.uniform4fv(S.u.uClip, d.clip || WIDE); gl.drawElements(gl.TRIANGLES, d.part.count, gl.UNSIGNED_INT, d.part.first * 4); });
-  gl.disable(gl.POLYGON_OFFSET_FILL);
+  const cast = (f, n, mat) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, n, n); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, n, n); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
+    gl.useProgram(S.p); gl.uniformMatrix4fv(S.u.uS, false, mat); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
+    all.forEach((d) => { if (d.ghost || d.pass === 1 || d.pass === 3) return; gl.bindVertexArray(d.vao); gl.uniformMatrix4fv(S.u.uW, false, d.W || I); gl.uniform4fv(S.u.uClip, d.clip || WIDE); gl.drawElements(gl.TRIANGLES, d.part.count, gl.UNSIGNED_INT, d.part.first * 4); });
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+  };
+  cast(shF, m, sm);
+  const wd = o.wand, wm = wd && mul(persp(2.1, 1, .4, wd.r * 2), look(wd.at, [wd.at[0], wd.at[1], wd.at[2] - 9]));
+  if (wd) { if (!shT2) [shT2, shF2] = depth(1024); cast(shF2, 1024, wm); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, buffer()); gl.viewport(0, 0, w, h);
   gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.SCISSOR_TEST);
   const { p, u } = P, a = new Float32Array(96), b = new Float32Array(96);
@@ -182,7 +204,8 @@ export const show = (w, h, cam, list, o) => {
   gl.uniform2fv(u.uFog, o.fog || [1e4, 2e4]); gl.uniform3fv(u.uFogC, o.fogC || [0, 0, 0]);
   gl.uniform4fv(u.uPool, o.pool || [0, 0, 0, 0]); gl.uniform3fv(u.uPoolC, o.poolC || [0, 0, 0]);
   const { stone, iron } = tex || (bare ||= { stone: [plain(120, 108, 94), plain(128, 128, 225)], iron: [plain(84, 76, 70), plain(128, 128, 170)] });
-  bind(u.uC0, 0, stone[0]); bind(u.uN0, 1, stone[1]); bind(u.uC1, 2, iron[0]); bind(u.uN1, 3, iron[1]); bind(u.uSh, 4, shT); bind(u.uNz, 5, noiseTex());
+  bind(u.uC0, 0, stone[0]); bind(u.uN0, 1, stone[1]); bind(u.uC1, 2, iron[0]); bind(u.uN1, 3, iron[1]); bind(u.uSh, 4, shT); bind(u.uNz, 5, noiseTex()); bind(u.uSh2, 6, shT2 || shT);
+  gl.uniform4fv(u.uWand, wd ? [...wd.at, wd.r] : [0, 0, 0, 0]); if (wd) { gl.uniform3fv(u.uWandC, wd.c); gl.uniformMatrix4fv(u.uS2, false, wm); }
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   all.forEach((d) => {
     if (d.pass || d.veil) gl.enable(gl.BLEND); else gl.disable(gl.BLEND);

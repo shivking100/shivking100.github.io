@@ -1,3 +1,4 @@
 UnifrakturCook (unifraktur-cook-latin.woff2): Copyright Peter Wiegel. SIL Open Font License 1.1.
 Newsreader (newsreader-latin.woff2): Copyright 2020 The Newsreader Project Authors. SIL Open Font License 1.1.
+IM FELL English (im-fell-english.woff2, im-fell-english-italic.woff2): Copyright 2010 Igino Marini. SIL Open Font License 1.1. Repacked as WOFF2; the font data is unchanged.
 All are redistributed unmodified from Google Fonts. Licence text: https://openfontlicense.org (same licence as OFL.txt in this folder).

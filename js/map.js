@@ -246,6 +246,45 @@
     };
     addEventListener('scroll', follow, { passive: true });
     new ResizeObserver(lay).observe(page);
+
+    // Someone else walks after the pointer, over the paper only: not across the stone, the oak or a picture. On a
+    // touch screen they walk to where you tap.
+    const KEEP = 34, STRIDE = 25, prints = Array.from({ length: KEEP }, () => { const p = node('use', { href: '#i-print', class: 'print', opacity: 0 }); layer.append(p); return p; });
+    const me = { x: 0, y: 0, tx: 0, ty: 0, gone: 0, foot: 1, n: 0, ang: 0, raf: 0, last: 0, out: true };
+    const tread = (fade) => {
+      const el = prints[me.n++ % KEEP], c = Math.cos(me.ang), s = Math.sin(me.ang);
+      me.foot = -me.foot;
+      el.setAttribute('transform', `translate(${(me.x - s * 6.5 * me.foot).toFixed(1)} ${(me.y + c * 6.5 * me.foot).toFixed(1)}) rotate(${(me.ang * 180 / Math.PI + 90 + me.foot * 7).toFixed(1)}) scale(${me.foot} 1)`);
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate([{ opacity: 0 }, { opacity: .66, offset: .04 }, { opacity: .44, offset: .5 }, { opacity: 0 }], { duration: fade });
+    };
+    const walk = (t) => {
+      const dt = Math.min(.05, (t - (me.last || t)) / 1000), dx = me.tx - me.x, dy = me.ty - me.y, d = Math.hypot(dx, dy);
+      me.last = t;
+      if (d < 20) { // arrived: feet together
+        if (me.gone > 6) { tread(4200); tread(4200); }
+        me.raf = 0; me.last = 0; me.gone = 0;
+        return;
+      }
+      const to = Math.atan2(dy, dx), turn = Math.atan2(Math.sin(to - me.ang), Math.cos(to - me.ang)), go = Math.min(d - 16, Math.max(110, Math.min(1000, d * 3.4)) * dt);
+      me.ang += turn * (1 - Math.exp(-dt * 14));
+      me.x += Math.cos(to) * go; me.y += Math.sin(to) * go; me.gone += go;
+      if (me.gone >= STRIDE) { me.gone = 0; tread(2600); }
+      me.raf = requestAnimationFrame(walk);
+    };
+    const lead = (e, far) => {
+      if (main.hidden || root.classList.contains('holding') || !e.target.closest?.('.page') || e.target.closest('.band, .me, .relic, .tile-vz, dialog')) { me.out = true; return; }
+      const b = page.getBoundingClientRect();
+      me.tx = e.clientX - b.left; me.ty = e.clientY - b.top;
+      const d = Math.hypot(me.tx - me.x, me.ty - me.y);
+      if (me.out || d > innerHeight) { // steps onto the paper close by
+        const a = far ? Math.atan2(20, me.tx > b.width / 2 ? 90 : -90) : Math.random() * 6.28;
+        me.x = me.tx + Math.cos(a) * (far || 30); me.y = me.ty + Math.sin(a) * (far || 30); me.ang = a + Math.PI; me.gone = STRIDE; me.out = false;
+      }
+      if (!me.raf) me.raf = requestAnimationFrame(walk);
+    };
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lead(e, 0); }, { passive: true });
+    addEventListener('click', (e) => { if (e.pointerType === 'touch') { me.out = true; lead(e, 150); } });
   }
 
   /* ---------- footprints through the jobs: walk to the open job, and along with a re-run ---------- */
@@ -297,12 +336,12 @@
     const sky = document.createElement('div');
     sky.id = 'sky';
     sky.setAttribute('aria-hidden', 'true');
-    sky.innerHTML = `<svg class="owl" viewBox="0 0 140 100">${wing}<g transform="matrix(-1 0 0 1 140 0)">${wing}</g>
+    sky.innerHTML = `<div class="owl"><svg viewBox="0 0 140 100">${wing}<g transform="matrix(-1 0 0 1 140 0)">${wing}</g>
       <path d="M65 62 62 76 70 72 78 76 75 62Z"/><path d="M58 32C56 48 61 62 70 67C79 62 84 48 82 32Z"/>
       <path class="ln" d="M65 45l2 3 2-3M71 45l2 3 2-3M68 51l2 3 2-3M65 57l2 2 2-2M71 57l2 2 2-2"/>
       <path d="M58 22 56 9 64 14Q70 12 76 14L84 9 82 22C85 33 77 38 70 38C63 38 55 33 58 22Z"/>
       <circle cx="64.6" cy="24" r="4.6"/><circle cx="75.4" cy="24" r="4.6"/><circle class="eye" cx="65" cy="24.4" r="2.2"/><circle class="eye" cx="75" cy="24.4" r="2.2"/><path d="M70 26l-2 4 2 3.500 2-3.500Z"/>
-      <g class="mail"><path d="M54 74H86V95H54Z"/><path class="ln" d="M54 74 70 86 86 74"/><circle class="seal" cx="70" cy="86" r="3.200"/></g></svg>`;
+      <g class="mail"><path d="M54 74H86V95H54Z"/><path class="ln" d="M54 74 70 86 86 74"/><circle class="seal" cx="70" cy="86" r="3.2"/></g></svg></div>`; // drawn in lines until the real one has been built (js/scenes/owl.js)
     main.append(sky);
     const owl = $('.owl', sky);
     let flying = false, delivered = false;
@@ -318,7 +357,9 @@
         const t = i / N, tilt = Math.max(-14, Math.min(14, (at(Math.min(1, t + .02), 0) - at(Math.max(0, t - .02), 0)) * .12));
         return { visibility: 'visible', transform: `translate(${at(t, 0).toFixed(1)}px,${(at(t, 1) + Math.sin(i * 1.35) * 5).toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)` };
       });
-      return owl.animate(frames, { duration }).finished;
+      const flight = owl.animate(frames, { duration });
+      document.dispatchEvent(new CustomEvent('owl:fly'));
+      return flight.finished;
     };
     const cross = async () => {
       if (flying || document.hidden || main.hidden) return;
@@ -338,7 +379,8 @@
         await fly([[-o - 20, y - 130], [x * .5, y - 50], [x, y]], 2300);
         owl.classList.add('empty');
         letter.classList.remove('await');
-        letter.animate([{ transform: 'translateY(-62px) rotate(4deg)' }, { transform: 'translateY(-20px) rotate(-12deg)', offset: .5 }, { transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.4,0,.6,1)' });
+        const drop = l.top + l.height / 2 - s.top - y - h * .76; // from its claws, where the letter is small
+        letter.animate([{ transform: `translateY(${-drop}px) rotate(4deg) scale(.48)` }, { transform: `translateY(${-drop * .35}px) rotate(-12deg) scale(.8)`, offset: .5 }, { transform: 'none' }], { duration: 950, easing: 'cubic-bezier(.4,0,.6,1)' });
         await fly([[x, y], [x + (s.width - x) * .45, y - 70], [s.width + 20, y - 210]], 2100);
       } finally { flying = false; letter.classList.remove('await'); }
     };

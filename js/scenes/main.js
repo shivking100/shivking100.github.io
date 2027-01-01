@@ -2,12 +2,14 @@
 // things you can turn, pour and open. Everything here is decoration on top of plain HTML: with no WebGL
 // the page keeps its line drawings (html.flat), and reduced motion gets one still frame each.
 import { gl, surface, copy, upload, persp, look, M, T, S, RX, RY, RZ, at, mix, clamp, ease, TAU } from './engine.js?v=4';
-import * as relics from './relics.js?v=4';
-import * as stairs from './stairs.js?v=4';
+import * as relics from './relics.js?v=5';
+import * as stairs from './stairs.js?v=6';
+import { portrait, SIZE } from './portrait.js?v=7';
+import { owl, MATS as PLUMAGE } from './owl.js?v=1';
 import * as cell from './cell.js?v=4';
 import * as keep from './keep.js?v=4';
 import { render } from './real.js?v=4';
-import { show, surfaces, loaded } from './matter.js?v=4';
+import { show, surfaces, loaded } from './matter.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,7 +28,7 @@ const tick = (now) => {
   const gap = now - last, dt = Math.min(.05, gap / 1000), t = now / 1000;
   last = now;
   let busy = false;
-  for (const s of stages) if (s.on && s.w) { if (s.step(dt, t)) busy = true; s.draw(t); }
+  for (const s of stages) if ((s.on || s.up) && s.w) { if (s.step(dt, t)) busy = true; s.draw(t); }
   if (!busy) { streak = 0; return; }
   if (++streak > 20) slow = gap > 23 ? slow + 1 : Math.max(0, slow - .5); // steadily late: draw fewer pixels
   if (slow > 24 && quality > .5) { quality = Math.max(.5, quality - .18); slow = 0; stages.forEach((s) => s.fit()); }
@@ -76,6 +78,10 @@ class Stage {
 }
 
 /* ---------- a thing on the page that can be turned by hand ---------- */
+// Things that stand free can also be picked up: dragged off their place, dropped or thrown. They fall, bounce off
+// the edges of the window and fly home. While it is away a thing is drawn on a canvas of its own above the page.
+const GRAVITY = 2600;
+const air = () => $('#air') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'air', ariaHidden: 'true' }));
 class Relic extends Stage {
   constructor(host, make, o = {}) {
     super(host, 1.1e6);
@@ -84,9 +90,55 @@ class Relic extends Stage {
     this.cv = this.canvas('relic-cv');
     if (this.head) this.cv.style.cssText = `top:${-this.head}px;height:calc(100% + ${this.head}px)`;
     this.ctx = this.cv.getContext('2d');
+    this.loose = !reduce && !o.room; if (this.loose) host.classList.add('loose');
     this.hands();
   }
-  sized() { this.cv.width = this.w; this.cv.height = this.h; }
+  sized() { this.cv.width = this.w; this.cv.height = this.h; if (this.up) this.up.size = 0; }
+  // f: { x, y: pixels from home, vx, vy, a: angle, va, mode: 'held' | 'free' | 'home' }
+  lift(x, y) {
+    if (!this.up) {
+      const cv = Object.assign(document.createElement('canvas'), { className: 'relic-up' });
+      air().append(cv);
+      this.up = { x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, rise: 0, size: 0, cv, ctx: cv.getContext('2d') };
+    }
+    this.up.mode = 'held'; this.up.hop = false; this.up.calm = 0; this.up.grip = [x - this.up.x, y - this.up.y]; this.up.to = [this.up.x, this.up.y];
+    root.classList.add('holding');
+  }
+  let() {
+    const u = this.up;
+    root.classList.remove('holding');
+    if (!u || u.mode !== 'held') return;
+    const v = Math.hypot(u.vx, u.vy), m = v > 2400 ? 2400 / v : 1;
+    u.vx *= m; u.vy *= m; u.mode = 'free'; u.age = 0; u.va += clamp(u.vx * .0045, -11, 11);
+  }
+  // On a touch screen a tap throws it up in the air
+  toss() { if (!this.loose || this.up) return; this.lift(0, 0); const w = Math.random() < .5 ? -1 : 1; Object.assign(this.up, { vx: w * 40, vy: -760, hop: true }); this.let(); this.up.va = w * 9.5; }
+  fall(dt) {
+    const u = this.up, b = this.host.getBoundingClientRect(), n = Math.max(1, Math.ceil(dt / .009)), h = dt / n;
+    for (let i = 0; i < n; i++) {
+      if (u.mode === 'held') {
+        for (const [p, v, k] of [['x', 'vx', 0], ['y', 'vy', 1]]) { u[v] += ((u.to[k] - u[p]) * 520 - u[v] * 38) * h; u[p] += u[v] * h; }
+        u.va += ((clamp(u.vx * .0011, -1.1, 1.1) - u.a) * 70 - u.va * 7) * h; u.a += u.va * h; // it swings from the hand
+      } else if (u.mode === 'free') {
+        u.age += h; u.vy += GRAVITY * h; u.x += u.vx * h; u.y += u.vy * h; u.a += u.va * h;
+        if (u.hop && u.vy > 0 && u.y >= 0) { u.mode = 'home'; u.age = .9; u.vy = 60; u.a -= Math.round(u.a / TAU) * TAU; u.va *= .2; continue; }
+        const s = Math.abs(Math.sin(u.a)), c = Math.abs(Math.cos(u.a)), [gw, gh] = this.o.size || [.24, .42], rx = (gw * c + gh * s) * b.height, ry = (gh * c + gw * s) * b.height;
+        const cx = b.left + b.width / 2 + u.x, cy = b.top + b.height / 2 + u.y, over = cy + ry - innerHeight;
+        if (over > 0 && u.vy > 0) { u.y -= over; u.vy *= -.46; u.va = u.va * .5 + u.vx * .004; u.vx *= .7; if (u.vy > -140) { u.vy = 0; u.rest = (u.rest || 0) + h; } }
+        if (cx - rx < 0 && u.vx < 0) { u.x -= cx - rx; u.vx *= -.55; u.va *= -.6; }
+        if (cx + rx > root.clientWidth && u.vx > 0) { u.x -= cx + rx - root.clientWidth; u.vx *= -.55; u.va *= -.6; }
+        if (over > -2 && Math.abs(u.vy) < 160) { u.va *= Math.exp(-h * 9); u.vx *= Math.exp(-h * 5); u.calm = (u.calm || 0) + h; }
+        if (u.calm > .55 || u.age > 3.2) { u.mode = 'home'; u.calm = 0; u.age = 0; u.a -= Math.round(u.a / TAU) * TAU; u.vy = Math.min(u.vy, -260); }
+      } else {
+        u.age += h; const k = mix(8, 70, clamp(u.age / .9));
+        for (const [p, v] of [['x', 'vx'], ['y', 'vy']]) { u[v] += (-u[p] * k - u[v] * 2 * Math.sqrt(k) * .86) * h; u[p] += u[v] * h; }
+        u.va += (-u.a * 60 - u.va * 9) * h; u.a += u.va * h;
+      }
+    }
+    const high = u.mode === 'home' ? clamp(Math.hypot(u.x, u.y) / 90) : 1;
+    u.rise += (high - u.rise) * (1 - Math.exp(-dt * 12));
+    if (u.mode === 'home' && Math.abs(u.x) + Math.abs(u.y) < .6 && Math.hypot(u.vx, u.vy) < 14 && Math.abs(u.a) < .012) { u.cv.remove(); this.up = null; }
+  }
   seen() { if (!this.met) { this.met = true; this.o.meet?.(this); } }
   hands() {
     const h = this.host;
@@ -97,16 +149,29 @@ class Relic extends Stage {
       if (this.held) {
         const dx = e.clientX - x, dy = e.clientY - y;
         moved += Math.abs(dx) + Math.abs(dy); x = e.clientX; y = e.clientY;
+        if (this.loose && !this.busy) {
+          if (this.up?.mode === 'held') this.up.to = [x - this.up.grip[0], y - this.up.grip[1]]; else if (moved > 8) this.lift(x, y);
+          this.yaw += dx * .004; this.vy = dx * .12;
+          wake(); return;
+        }
         this.yaw += dx * .011; this.vy = dx * .5; this.pitch = clamp(this.pitch + dy * .006, -.6, .8);
       } else if (e.pointerType === 'mouse') this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5];
       wake();
     });
-    const drop = () => { this.held = false; };
+    if (this.loose) addEventListener('pointerdown', (e) => { // caught in the air
+      if (e.button || !this.up || this.up.mode === 'held') return;
+      const r = h.getBoundingClientRect();
+      if (Math.hypot(e.clientX - r.left - r.width / 2 - this.up.x, e.clientY - r.top - r.height / 2 - this.up.y) > r.height * .4) return;
+      e.preventDefault(); e.stopPropagation();
+      this.held = true; moved = 99; x = e.clientX; y = e.clientY; h.setPointerCapture?.(e.pointerId); this.lift(x, y); wake();
+    }, true);
+    const drop = () => { this.held = false; this.let(); wake(); };
     ['pointerup', 'pointercancel'].forEach((t) => h.addEventListener(t, drop));
     h.addEventListener('pointerleave', () => { this.aim = [0, 0]; });
-    h.addEventListener('click', (e) => { if (moved > 8 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.o.click?.(this, e); wake(); });
+    h.addEventListener('click', (e) => { if (moved > 8 && e.detail) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.o.click?.(this, e); if (e.pointerType === 'touch' && !this.busy) this.toss(); wake(); });
   }
   step(dt, t) {
+    if (this.up) this.fall(dt);
     this.t += reduce ? 0 : dt * this.pace;
     let busy = !reduce || this.held;
     if (!this.held) {
@@ -135,7 +200,7 @@ class Relic extends Stage {
     const d = this.model, asp = w / h, fov = .46, box = h - this.head * k; // `box`: the host's own height
     const fit = Math.max(d.fit, (d.wide || 0) * box / w) * (o.zoom || 1) * h / box, up = fit * (1 - box / h), dist = fit / Math.tan(fov / 2), eye = [0, up, dist];
     const y = o.shelf ? -.86 - d.base : d.y || 0, P = M(T(d.x || 0, y), RX((d.pitch || 0) + this.pitch + this.lean[1] * .3)), W = M(P, RZ(d.roll || 0), RY((d.yaw || 0) + this.yaw + this.lean[0] * .7));
-    const cam = { V: look(eye, [0, up, 0]), P: persp(fov, asp, .5, dist * 3), eye }, pic = o.room, parts = d.draw(this.t, this.s, W), list = parts.map((x) => ({ vao: d.vao, ...x })), from = (x, more) => list.push({ vao: room.vao, part: room[x], ghost: 1, ...more });
+    const cam = { V: look(eye, [0, up, 0]), P: persp(fov, asp, .5, dist * 3), eye }, pic = o.room, parts = d.draw(this.t, this.s, W), list = this.up ? [] : parts.map((x) => ({ vao: d.vao, ...x })), from = (x, more) => list.push({ vao: room.vao, part: room[x], ghost: 1, ...more });
     const F = M(P, T(0, d.base ?? -1)), night = dark();
     if (this.shelf) { // the plank runs on into the next bottle's picture, and the back of the cupboard catches the shadow
       list.push({ vao: this.shelf.vao, part: this.shelf.all, W: M(T(0, -.88), RX(.16)), shift: [o.shelf * w / h * 2 * Math.tan(fov / 2) * (dist - 1), 0] });
@@ -143,16 +208,31 @@ class Relic extends Stage {
     } else if (pic) { from('table', { W: F }); from('wall', { W: F }); if (pic === 'books') from('books', { W: F, ghost: 0 }); }
     else if (d.lie) from('behind', { W: M(T(0, 0, d.lie), S(3)), veil: 1 });
     else from('under', { W: M(F, S(2.3)), veil: 1 });
+    if (this.up) { this.aloft(d, W, { dist, up, f: h / 2 / Math.tan(fov / 2), night }); if (!this.shelf) { this.ctx.clearRect(0, 0, w, h); return; } }
     const far = o.shelf ? 9 : 1;
     show(w, h, cam, list, {
       mats: d.mats, lamp: [-4.2 * far, 5.4 * far, 5.6 * far], t: this.t, reach: pic ? 3.1 : 2.5, soft: pic ? .012 : .014,
       ...(pic ? { room: [.115, .1, .09], light: [2.5, 2.2, 1.84], spot: 4.4, vig: 1.1, gain: night ? .86 : 1 } : { gain: night ? .8 : 1 }),
-      ...(d.glassy ? { pool: [...at(P, [.75, (d.base ?? -1) + .02, -.5]), .62], poolC: d.tint.map((x) => x * 4) } : {}),
+      ...(d.glassy && !this.up ? { pool: [...at(P, [.75, (d.base ?? -1) + .02, -.5]), .62], poolC: d.tint.map((x) => x * 4) } : {}),
     });
     copy(this.ctx, w, h);
+    if (this.up) return;
     this.spot = (p, m = W) => { const [a, b, c] = at(m, p), f = h / 2 / Math.tan(fov / 2) / (dist - c); return [w / 2 + a * f, h / 2 - (b - up) * f]; };
     if (d.mouth) this.lip = this.spot([0, d.mouth, 0], parts[0].W);
     o.over?.(this, this.ctx);
+  }
+  // The same thing in the same light, drawn round its own middle, with its shadow falling on the page below it
+  aloft(d, W, { dist, up, f, night }) {
+    const u = this.up, { k, W: bw } = this, bh = this.h / k - this.head, side = Math.ceil(Math.max(bw * 1.1, bh * 1.9, 220)), n = Math.round(side * k), b = this.host.getBoundingClientRect();
+    if (u.size !== n) { u.size = u.cv.width = u.cv.height = n; u.cv.style.width = u.cv.style.height = `${side}px`; }
+    const c = 2 * f * up / (dist * n), far = dist * 3, near = .5, cam = { eye: [0, up, dist], V: look([0, up, dist], [0, up, 0]), P: [2 * f / n, 0, 0, 0, 0, 2 * f / n, 0, 0, 0, -c, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0] };
+    const list = d.draw(this.t, this.s, M(RZ(-u.a), W)).map((x) => ({ vao: d.vao, ...x }));
+    show(n, n, cam, list, { mats: d.mats, lamp: [-4.2, 5.4, 5.6], t: this.t, reach: 2.5, soft: .014, gain: night ? .84 : 1 });
+    const x = u.ctx, r = u.rise;
+    x.clearRect(0, 0, n, n); x.save();
+    x.shadowColor = `rgb(20 10 4 / ${(.5 - .14 * r).toFixed(2)})`; x.shadowBlur = (4 + 16 * r) * k; x.shadowOffsetX = (3 + 15 * r) * k; x.shadowOffsetY = (4 + 24 * r) * k;
+    x.drawImage(surface, 0, surface.height - n, n, n, 0, 0, n, n); x.restore();
+    u.cv.style.transform = `translate(${(b.left + bw / 2 + u.x - side / 2).toFixed(1)}px,${(b.top + bh / 2 + u.y - side / 2).toFixed(1)}px)`;
   }
 }
 
@@ -272,18 +352,81 @@ const views = {
 };
 
 /* ---------- the hall of staircases ---------- */
+// What the headmaster says about each job; the facts are the ones in the lists below the hall
+const TALES = [
+  'It began at KIIT, in the IoT Lab, with two years of Android apps. One of them, MeeSeek, carried messages over Bluetooth.',
+  'The first post at HighRadius: a model that foretold when invoices would clear, and implementation time cut by about a quarter.',
+  'Checks once made by hand became Java, Python and Spring Boot jobs, and FreedaGPT went out to its first users in a limited beta.',
+  'Two companies had become one. Sivnarayan was a founding engineer on the integration, and taught the others the new architecture.',
+  'This is the present post: services on Kubernetes, and AI tools that help newcomers find their way through unfamiliar code.'];
 class Hall extends Stage {
   constructor(host) {
-    super(host, 1.9e6);
+    super(host, 2.3e6);
     this.cv = this.canvas('stair-cv'); this.ctx = this.cv.getContext('2d');
     this.jobs = $$('.job'); this.nodes = $$('.node');
     this.s = { at: 4, walk: 0, turn: .5, joined: [1, 1, 1, 1], open: [0, 0, 0, 0, 0] }; this.goal = 4; this.gate = reduce ? 1 : 0; this.eye = [0, 0]; this.aim = [0, 0]; this.focus = 4; this.puff = -9;
     this.read(true);
     new MutationObserver(() => { this.read(); wake(); }).observe($('.jobs'), { subtree: true, attributes: true, attributeFilter: ['data-status', 'aria-expanded'] });
     new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); this.open = true; wake(); } }, { threshold: .3 }).observe(host);
-    host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; this.over = this.near(e.clientX - r.left); });
-    host.addEventListener('pointerleave', () => { this.aim = [0, 0]; this.over = -1; });
-    host.addEventListener('click', (e) => { const i = this.near(e.clientX - host.getBoundingClientRect().left); this.nodes[i]?.click(); });
+    host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); this.aim = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5]; this.over = this.talking || e.target === this.ask ? -1 : this.near(e.clientX - r.left); });
+    host.addEventListener('pointerleave', () => { this.aim = [0, 0]; this.over = -1; this.lit = 0; });
+    // The pointer is a wand: a light goes where it goes, and every shadow in the hall moves with it. A tap lights the spot for a while
+    this.wand = { x: 0, y: 0, a: 0 }; this.lit = 0;
+    ['pointerdown', 'pointermove'].forEach((n) => host.addEventListener(n, (e) => { this.ptr = [e.clientX, e.clientY]; this.lit = e.pointerType === 'mouse' ? Infinity : performance.now() + 5000; wake(); }, { passive: true }));
+    host.addEventListener('click', (e) => { if (this.talking) { this.hush(); return; } const i = this.near(e.clientX - host.getBoundingClientRect().left); this.nodes[i]?.click(); });
+    this.sit();
+  }
+  // Dumbledore's portrait (portrait.js). He dozes until the pointer comes near, follows it with his eyes, and when
+  // he is clicked the view moves in and he tells about the job that is open.
+  sit() {
+    this.sage = { wake: reduce ? 1 : 0, yaw: 0, pitch: 0, ex: 0, ey: 0, blink: 0, nod: 0, talk: 0 };
+    this.stay = 0; this.lean = 0; this.talking = false; this.said = -1; this.since = -9; this.until = -9; this.wink = 2; this.pic = null;
+    this.host.removeAttribute('aria-hidden'); // the picture is hidden on its own; the button and the note are for everyone
+    this.ask = Object.assign(document.createElement('button'), { type: 'button', className: 'dd-ask' });
+    this.ask.setAttribute('aria-label', 'Ask Dumbledore about the open job'); this.ask.setAttribute('aria-expanded', 'false');
+    this.note = Object.assign(document.createElement('div'), { className: 'dd-note' }); this.note.setAttribute('role', 'status');
+    this.host.append(this.ask, this.note);
+    addEventListener('pointermove', (e) => { if (this.on) this.ptr = [e.clientX, e.clientY]; }, { passive: true });
+    this.ask.addEventListener('click', (e) => { e.stopPropagation(); if (this.talking) this.hush(); else this.speak(); });
+    this.ask.addEventListener('focus', () => { this.stay = 4; wake(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.talking && !$('dialog[open]')) this.hush(); });
+    document.addEventListener('run:replay', () => this.hush());
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); (window.requestIdleCallback || setTimeout)(() => this.paint()); } }, { rootMargin: '1400px' }).observe(this.host);
+  }
+  paint() { if (!this.man && !lost) { this.man = portrait(innerWidth < 760 ? .6 : 1); wake(); } }
+  speak() {
+    const i = clamp(Math.round(this.goal), 0, 4), now = performance.now() / 1000, words = TALES[i].split(' '), h = document.createElement('b'), p = document.createElement('p'), more = document.createElement('small');
+    h.textContent = $('.node-t', this.jobs[i]).textContent;
+    words.forEach((w, n) => { const s = document.createElement('span'); s.textContent = w; s.style.setProperty('--n', n); p.append(s, ' '); });
+    more.textContent = 'Pick another post below, and I will tell you about it.'; more.style.setProperty('--n', words.length + 4);
+    this.note.replaceChildren(h, p, more);
+    this.talking = true; this.said = i; this.stay = 6; this.since = now + .4; this.until = now + .9 + words.length * .09;
+    this.host.classList.add('asked'); this.ask.setAttribute('aria-expanded', 'true');
+    wake();
+  }
+  hush() {
+    if (!this.talking) return;
+    this.talking = false; this.stay = 3; this.until = -9;
+    this.host.classList.remove('asked'); this.ask.setAttribute('aria-expanded', 'false');
+    wake();
+  }
+  watch(dt, t) {
+    const g = this.sage, b = this.pic, rate = (r) => 1 - Math.exp(-dt * r);
+    this.lean = reduce ? +this.talking : clamp(this.lean + (this.talking ? dt : -dt) / 1.15);
+    if (reduce) return;
+    let u = 0, v = 0;
+    if (this.ptr && b) { const r = this.host.getBoundingClientRect(); u = (this.ptr[0] - r.left - b.x - b.w / 2) / b.h; v = (this.ptr[1] - r.top - b.y - b.h * .4) / b.h; if (Math.hypot(u, v) < 1.05) this.stay = Math.max(this.stay, 3); }
+    this.stay -= dt;
+    const up = this.stay > 0 || this.talking;
+    g.wake = clamp(g.wake + (up ? dt / .8 : -dt / 2.4));
+    const yaw = up ? clamp(Math.atan(u / .9), -1, 1) : 0, pitch = up ? clamp(Math.atan(v / .9), -.55, .6) : 0;
+    g.yaw += (yaw * .55 - g.yaw) * rate(4); g.pitch += (pitch * .5 - g.pitch) * rate(4);
+    g.ex += (clamp(yaw - g.yaw, -.42, .42) - g.ex) * rate(16); g.ey += (clamp(pitch - g.pitch, -.22, .3) - g.ey) * rate(16);
+    if (t > this.wink + .17) this.wink = t + 1.8 + Math.random() * 3.4;
+    g.blink = t > this.wink ? Math.sin(Math.PI * clamp((t - this.wink) / .17)) : 0;
+    const age = t - this.since;
+    g.nod = age > 0 && age < 3 ? Math.sin(age * 6.5) * Math.exp(-age * 1.9) * .7 : 0;
+    g.talk += ((t > this.since && t < this.until ? 1 : 0) - g.talk) * rate(9);
   }
   near(px) { return clamp(Math.round((px - this.W / 2) / this.pitch + (this.slim ? this.focus : 2)), 0, 4); }
   sized() {
@@ -292,6 +435,10 @@ class Hall extends Stage {
     const stacked = Math.abs(a.top - b.top) > 4;
     this.slim = this.s.slim = stacked && this.W < 620; // phones follow the wizard from landing to landing
     this.pitch = this.slim ? Math.min(this.W * .74, 320) : stacked ? this.W / 5.3 : b.left - a.left;
+    // Where the portrait goes when the view moves in, and the note beside it (under it on phones)
+    const W = this.W, H = this.H, h = H * (this.slim ? .6 : .9), w = h * SIZE[0] / SIZE[1], nw = this.slim ? W - 32 : Math.min(25 * parseFloat(getComputedStyle(root).fontSize), W * .36), x = this.slim ? W / 2 : (W + nw + 40) / 2;
+    this.close = { h, x, y: this.slim ? H * .33 : H * .5 };
+    this.note.style.cssText = this.slim ? `left:16px;width:${nw}px;top:${H * .645}px` : `left:${x - w / 2 - 40 - nw}px;width:${nw}px;top:${H * .5}px`;
     if (this.scene) this.hang();
   }
   // Doors big enough to close off the whole view, standing between the reader and the hall
@@ -307,8 +454,10 @@ class Hall extends Stage {
     if (st.every((x) => x === 'queued')) { if (this.s.at > .1) this.puff = performance.now() / 1000; this.goal = 0; this.s.at = 0; this.busy = true; return; }
     this.goal = st.includes('queued') ? Math.max(0, run) : open < 0 ? this.goal : open;
     if (jump) this.s.at = this.goal;
+    else if (this.talking && this.goal !== this.said) this.speak();
   }
-  step(dt) {
+  step(dt, t) {
+    this.watch(dt, t);
     const { s } = this, settle = (r) => 1 - Math.exp(-dt * r);
     if (this.open && this.gate < 1) this.gate = Math.min(1, this.gate + dt / 1.9);
     this.want.forEach((v, i) => { s.joined[i] = reduce ? v : clamp(s.joined[i] + Math.sign(v - s.joined[i]) * dt * 1.5); });
@@ -322,22 +471,84 @@ class Hall extends Stage {
     s.open = s.open.map((v, i) => { const t = i === this.goal && !go && Math.abs(d) < .01 ? 1 : i === this.over ? .22 : 0; return reduce ? t : v + (t - v) * settle(4); });
     this.focus = reduce ? s.at : mix(s.at, this.focus, Math.exp(-dt * 5));
     this.eye = this.eye.map((v, i) => mix(this.aim[i], v, Math.exp(-dt * 3)));
+    const wd = this.wand, on = !reduce && this.ptr && performance.now() < this.lit;
+    if (on) { const r = this.host.getBoundingClientRect(), x = this.ptr[0] - r.left, y = this.ptr[1] - r.top, q = wd.a < .02 ? 1 : settle(11); wd.x += (x - wd.x) * q; wd.y += (y - wd.y) * q; }
+    wd.a += ((on ? 1 : 0) - wd.a) * settle(on ? 5 : 2.2);
     return !reduce;
   }
   draw(t) {
     if (!dressed()) return;
     if (!this.scene) { this.scene = stairs.scene(upload); this.hang(); }
     const { w, h, k, s, pitch } = this, slim = this.slim, u = pitch / 5;
-    const cam = this.scene.camera(w, h, { pitch: pitch * k, focus: slim ? this.focus : null, base: (slim ? 2.35 : 1.7) * u * k, dx: this.eye[0] * 2.6, dy: -this.eye[1] * 1.6 });
-    const who = this.scene.path(this.focus), list = this.scene.list(t, s), g = this.gate, aim = slim ? [stairs.X(this.focus), stairs.Y(this.focus) + 1, -1] : [0, 3.4, -1];
-    if (g < 1) {
-      const { vao, all, w: a, h: b, z } = this.door, e = ease(g) * 1.95, x = cam.eye[0] + (w / 2 - cam.cx) * (30 - z) / cam.f, y = cam.eye[1] - cam.cy * (30 - z) / cam.f - .1;
-      list.push({ vao, part: all, W: M(T(x - a, y, z), RY(-e)), ghost: 1 }, { vao, part: all, W: M(T(x + a, y, z), RY(e), S(-1, 1, 1)), ghost: 1 });
-    }
-    show(w, h, cam, list, { mats: [...stairs.MATS, ...stairs.DOOR_MATS], lamp: [aim[0] - 34, aim[1] + 46, aim[2] + 48], aim, reach: slim ? 5.5 : 14.5, map: slim ? 1024 : 2048, soft: slim ? .007 : .0034, t, gain: dark() ? .72 : .95, light: [2.5, 2.14, 1.7], room: [.078, .07, .068], spot: slim ? 14 : 27, spotAt: [who[0] - 1, who[1] + 1.6, 0], vig: .5 });
+    const a = stairs.spot(slim), goal = this.close, far = 30 - a.z, e = ease(this.lean), big = goal.h * k / (SIZE[1] * a.k * pitch * k * 6 / far);
+    const cam = this.scene.camera(w, h, { pitch: pitch * k, focus: slim ? this.focus : null, base: (slim ? 2.35 : 3.5) * u * k, dx: this.eye[0] * 2.6, dy: -this.eye[1] * 1.6, lean: { at: [a.x, a.y, a.z], to: [goal.x * k, h - goal.y * k], big, e } });
+    const who = this.scene.path(this.focus), list = this.scene.list(t, s), g = this.gate, l = this.wand.a, aim = slim ? [stairs.X(this.focus), stairs.Y(this.focus) + 1, -1] : [0, 3.4, -1];
+    const look = { mats: [...stairs.MATS, ...stairs.DOOR_MATS], lamp: [aim[0] - 34, aim[1] + 46, aim[2] + 48], aim, reach: slim ? 5.5 : 14.5, map: slim ? 1024 : 2048, soft: slim ? .007 : .0034, t, gain: dark() ? .72 : .95, light: [2.5, 2.14, 1.7].map((x) => x * (1 - .62 * l)), room: [.078, .07, .068], spot: slim ? 14 : 27, spotAt: [who[0] - 1, who[1] + 1.6, 0], pool: [a.x, a.y + .4, a.z + .4, 4.6 * a.k], poolC: [.9, .72, .5], vig: .5 };
+    if (l > .01) { const z = 3.4, q = (30 - z) / cam.f; look.wand = { at: [cam.eye[0] + (this.wand.x * k - cam.cx) * q, cam.eye[1] + (h - this.wand.y * k - cam.cy) * q, z], r: 12.5, c: [4.3, 3.72, 2.95].map((x) => x * l) }; }
+    show(w, h, cam, list, look);
     copy(this.ctx, w, h);
+    this.portray(t, cam, a, far);
+    if (g < 1) { // the great doors stand in front of everything, the portrait too
+      const { vao, all, w: a1, h: b, z } = this.door, e1 = ease(g) * 1.95, x = cam.eye[0] + (w / 2 - cam.cx) * (30 - z) / cam.f, y = cam.eye[1] - cam.cy * (30 - z) / cam.f - .1;
+      show(w, h, cam, [{ vao, part: all, W: M(T(x - a1, y, z), RY(-e1)), ghost: 1 }, { vao, part: all, W: M(T(x + a1, y, z), RY(e1), S(-1, 1, 1)), ghost: 1 }], look);
+      this.ctx.drawImage(surface, 0, surface.height - h, w, h, 0, 0, w, h);
+    }
     const age = (t - this.puff) / .8;
     if (age < 1 && !reduce) { const p = this.scene.path(s.at), q = 30 - p[2]; this.ctx.fillStyle = '#efe0c2'; burst(this.ctx, cam.cx + cam.f * (p[0] - cam.eye[0]) / q, h - cam.cy - cam.f * (p[1] + .8 - cam.eye[1]) / q, clamp(age), pitch * .34 * k, 12); }
+  }
+  // The picture itself is drawn on its own, with its own light, and laid over the hall
+  portray(t, cam, a, far) {
+    const { ctx: c, w, h, k } = this, q = cam.f / far * a.k, pw = Math.ceil((SIZE[0] + .1) * q), ph = Math.ceil((SIZE[1] + .1) * q), x = cam.cx + cam.f * (a.x - cam.eye[0]) / far - pw / 2, y = h - cam.cy - cam.f * (a.y - cam.eye[1]) / far - ph / 2;
+    const b = this.pic = { x: x / k, y: y / k, w: pw / k, h: ph / k };
+    this.ask.style.cssText = `width:${b.w.toFixed(1)}px;height:${b.h.toFixed(1)}px;transform:translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`;
+    if (!this.man || x > w || x + pw < 0) return;
+    const fine = clamp(Math.round(150 / q), 1, 4); // small: drawn larger and averaged down, so that the beard stays hair
+    const u = clamp((this.wand.x - b.x - b.w / 2) / b.h, -1.6, 1.6), v = clamp((this.wand.y - b.y - b.h * .45) / b.h, -1.2, 1.2), near = this.wand.a * clamp(1.5 - Math.hypot(u, v) * .8), nap = 1 - ease(this.sage.wake), lamp = [-5.2 + nap * 1.6, 5.6 - nap * 3.4, 8.5].map((x, i) => mix(x, [u * 7.5, -v * 7, 7][i], near));
+    this.man.draw(pw * fine, ph * fine, q * fine, reduce ? 3 : t, this.sage, { ex: this.eye[0] * 3.2, ey: -this.eye[1] * 2, gain: dark() ? .74 : .84, lamp });
+    c.save();
+    c.shadowColor = 'rgb(0 0 0 / .7)'; c.shadowBlur = .3 * q; c.shadowOffsetX = .1 * q; c.shadowOffsetY = .16 * q;
+    c.imageSmoothingQuality = 'high'; c.drawImage(surface, 0, surface.height - ph * fine, pw * fine, ph * fine, x, y, pw, ph);
+    c.restore();
+    c.fillStyle = '#d3b27a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `500 ${(.155 * q).toFixed(1)}px Newsreader, serif`;
+    c.fillText('Albus Dumbledore', x + pw / 2, y + ph / 2 + 2.31 * q);
+  }
+}
+
+/* ---------- the owl ---------- */
+// js/map.js decides when and where it flies, by moving the host. This draws the bird to suit: it faces the way it
+// goes, leans into the turn and beats harder when it climbs. Between flights nothing is drawn.
+class Bird extends Stage {
+  constructor(host) {
+    super(host, 6e5);
+    this.cv = this.canvas('owl-cv'); this.ctx = this.cv.getContext('2d');
+    this.s = { beat: 0, glide: 0, way: 1, climb: 0, bank: 0, mail: true }; this.was = null; this.v = [0, 0];
+    document.addEventListener('owl:fly', () => { this.was = null; this.on = true; wake(); });
+    (window.requestIdleCallback || setTimeout)(() => this.build());
+  }
+  sized() { this.cv.width = this.w; this.cv.height = this.h; }
+  build() { if (this.model || lost) return; const d = owl(); this.model = { ...d, vao: upload(d.geo) }; this.host.classList.add('real'); }
+  step(dt) {
+    const { s, v } = this, a = this.host.getAnimations()[0];
+    if (!a || a.playState !== 'running') { this.flying = false; return false; }
+    const t = Number(a.currentTime) || 0, m = new DOMMatrix(getComputedStyle(this.host).transform), now = [m.e, m.f], k = 1 - Math.exp(-dt * 5);
+    if (this.was && dt > 0) for (let i = 0; i < 2; i++) v[i] += ((now[i] - this.was[i]) / dt - v[i]) * k;
+    else { v[0] = 0; v[1] = 0; s.fresh = true; }
+    this.was = now; this.flying = true;
+    const way = clamp(v[0] / 90, -1, 1), up = clamp(-v[1] / 220, -1, 1);
+    if (s.fresh && Math.abs(v[0]) > 20) { s.way = Math.sign(v[0]); s.fresh = false; }
+    s.way += (way - s.way) * (1 - Math.exp(-dt * 3.2)); s.climb += (up * .3 - s.climb) * k; s.bank += (way * .1 - s.bank) * k;
+    const calm = up < .25 && Math.sin(t / 1000 * 1.9 + 1) > .45 ? 1 : 0; // it rests on its wings now and then
+    s.glide += (calm - s.glide) * (1 - Math.exp(-dt * 3.5)); s.beat += dt * (13 + 5 * Math.max(0, up)) * (1 - .8 * s.glide) * a.playbackRate;
+    s.mail = !this.host.classList.contains('empty');
+    return true;
+  }
+  draw() {
+    if (!this.flying || !this.model || !dressed()) return;
+    const { w, h, k } = this, fit = 1.2, fov = .42, dist = fit / Math.tan(fov / 2), c = this.ctx, night = dark();
+    show(w, h, { eye: [0, 0, dist], V: look([0, 0, dist], [0, 0, 0]), P: persp(fov, w / h, .5, dist * 3) }, this.model.list(this.s).map((x) => ({ vao: this.model.vao, ...x })), { mats: PLUMAGE, lamp: [-4.2, 6.4, 6.6], reach: 1.9, map: 1024, soft: .012, light: [2.7, 2.4, 2], room: [.34, .31, .28], gain: night ? .78 : .95 });
+    c.clearRect(0, 0, w, h); c.save();
+    c.shadowColor = 'rgb(15 8 3 / .34)'; c.shadowBlur = 9 * k; c.shadowOffsetX = 7 * k; c.shadowOffsetY = 12 * k;
+    c.drawImage(surface, 0, surface.height - h, w, h, 0, 0, w, h); c.restore();
   }
 }
 
@@ -604,16 +815,18 @@ const start = () => {
   if (contact) new Keep(contact, views.contact);
   const hall = $('.stair');
   if (hall) new Hall(hall);
+  const post = $('.owl'); // only there when motion is welcome
+  if (post) new Bird(post);
   const me = $('#me');
   if (me) { const jail = new Cell(me), early = () => setTimeout(() => jail.fetch(), 1200); if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true }); } // its stone is there before the reader is
 
   const hot = (n = 3200) => (st) => { st.pace = 2.6; st.s.hot = 1; clearTimeout(st.cool); st.cool = setTimeout(() => { st.pace = 1; st.s.hot = 0; }, n); };
   const swig = async (st) => { if (st.busy) return; st.busy = true; st.to.pop = 1; await sleep(250); st.to.tip = 1; st.to.fill = .3; wake(); await sleep(1100); st.to.tip = 0; wake(); await sleep(500); st.to.pop = 0; st.rate.fill = .8; st.to.fill = 1; wake(); await sleep(800); st.rate.fill = 3; st.busy = false; };
   const things = {
-    hourglass: () => [relics.hourglass, { state: { run: 1.5 }, click: (st) => { st.s.run = st.to.run = 9; st.turning = true; } }],
-    broom: () => [relics.broom, { pose: { roll: .5, yaw: -.3, fit: 1.5, wide: 2.16, x: -.14, y: -.1 }, click: hot(1600) }],
-    flask: () => [relics.potion('cone', '#a3301f'), { head: 70, click: swig }],
-    wand: () => [relics.wand, { pose: { roll: -1.4, fit: .62, wide: 1.92 }, over: sparks, click: () => $('#wand')?.click() }],
+    hourglass: () => [relics.hourglass, { size: [.32, .45], state: { run: 1.5 }, click: (st) => { st.s.run = st.to.run = 9; st.turning = true; } }],
+    broom: () => [relics.broom, { size: [.55, .3], pose: { roll: .5, yaw: -.3, fit: 1.5, wide: 2.16, x: -.14, y: -.1 }, click: hot(1600) }],
+    flask: () => [relics.potion('cone', '#a3301f'), { head: 70, size: [.34, .45], click: swig }],
+    wand: () => [relics.wand, { size: [1.4, .24], pose: { roll: -1.4, fit: .62, wide: 1.92 }, over: sparks, click: () => $('#wand')?.click() }],
     orb: () => [relics.orb, { room: 'wall', click: hot() }],
     quill: () => [relics.quill, { room: 'books', click: hot() }],
     cauldron: () => [relics.cauldron(), { room: 'wall', click: hot(), over: steam }],
@@ -630,7 +843,7 @@ const start = () => {
 
   const box = $('.pods');
   if (box) {
-    const bottles = $$('.flask').map((el, i) => { el.closest('.pod').style.setProperty('--liq', TINTS[i]); return new Relic(el, relics.potion(KINDS[i], TINTS[i]), { shelf: i + 1, zoom: 1.06, head: 110, click: pour, state: { tip: 0, pop: 0 } }); });
+    const bottles = $$('.flask').map((el, i) => { el.closest('.pod').style.setProperty('--liq', TINTS[i]); return new Relic(el, relics.potion(KINDS[i], TINTS[i]), { shelf: i + 1, size: [.33, .42], zoom: 1.06, head: 110, click: pour, state: { tip: 0, pop: 0 } }); });
     new Cupboard(box, bottles);
   }
   // Tabbing back up to a link that the paper has slid over: show it again

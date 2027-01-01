@@ -287,7 +287,6 @@ h2{margin-bottom:var(--s7);font-size:clamp(1.7rem,5.4vw,4.2rem);line-height:1.08
 .contact h2{font-size:clamp(2.1rem,9.4vw,7.4rem);line-height:1}
 .contact>p:not(.sh){margin-bottom:22px;font-size:1.1rem}
 .contact .btn{background:none}
-.contact .btn.p{border-color:var(--ink);background:var(--ink);color:#fff4e4}
 .contact .btn:hover{border-color:#fff4e4;background:#fff4e4;color:var(--ink)}
 .contact :focus-visible{outline-color:var(--ink)}
 footer{position:relative;z-index:1;padding:30px 0;border-top:1px solid var(--bd);text-align:center;font:.8rem var(--mono);color:var(--mut)}
@@ -511,16 +510,20 @@ html:not(.js) .peekbtn{display:none}
    Hierarchy comes from type, rules and columns. One press red, used sparingly; no cards or glow. */
 @font-face{font-family:UnifrakturCook;font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/unifraktur-cook-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Newsreader;font-style:normal;font-weight:300 800;font-display:swap;src:url(../fonts/newsreader-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* IM Fell English is cut small on its body: size-adjust brings it up to the size of the text around it */
+@font-face{font-family:"IM Fell English";font-style:normal;font-weight:400;font-display:swap;size-adjust:116%;src:url(../fonts/im-fell-english.woff2) format("woff2")}
+@font-face{font-family:"IM Fell English";font-style:italic;font-weight:400;font-display:swap;size-adjust:116%;src:url(../fonts/im-fell-english-italic.woff2) format("woff2")}
 :root{
   --news:Newsreader,"Iowan Old Style",Charter,Georgia,serif;
   --plate:UnifrakturCook,"Old English Text MT",Georgia,serif;
-  --label:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --label:"IM Fell English","Iowan Old Style",Georgia,serif;
   --code:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --disp:var(--news);--sans:var(--news);--mono:var(--label);
   --r1:0;--r2:0;--r3:0;
   --ease:cubic-bezier(.2,.7,.2,1);
   --gut:clamp(28px,3.4vw,48px); /* column gutter; the hairline sits in its middle */
   --section:clamp(64px,8vw,120px);
+  font-synthesis-weight:none; /* the old type has one weight; never a smeared bold */
 }
 :root,[data-theme="dark"] .tile :is(.ink,.paper){
   --bg:#211710;--bg2:#32241a;--card:#211710;--fg:#ecdcbc;--mut:#bfa988;--bd:#57422d;
@@ -548,8 +551,6 @@ h2{margin-bottom:var(--s7);font-size:clamp(2.3rem,5.6vw,4.4rem);line-height:1;le
 /* actions: one solid button, the rest are underlined links */
 .btn{min-height:46px;margin:0;padding:11px 0;border:0;background:none;color:var(--fg);font:500 .95rem/1.35 var(--label);letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--fg) 40%,transparent);transition:color .2s,background-color .2s,text-decoration-color .2s}
 .btn:hover{background:none;color:var(--acc-t);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:currentColor}
-.btn.p{padding:11px 22px;background:var(--fg);color:var(--bg);text-decoration:none}
-.btn.p:hover{background:var(--acc);color:var(--on-acc);text-decoration:none}
 .ctas{display:flex;flex-wrap:wrap;gap:4px var(--s6)}
 
 /* header: the small wordmark waits until the nameplate has scrolled away (js/fx.js) */
@@ -691,8 +692,6 @@ h2{margin-bottom:var(--s7);font-size:clamp(2.3rem,5.6vw,4.4rem);line-height:1;le
 .contact h2{margin-bottom:var(--s4);font-size:clamp(3rem,9vw,7rem)}
 .contact .btn{margin:0 var(--s3);background:none}
 .contact .btn:hover{background:none;color:var(--acc-t)}
-.contact .btn.p{background:var(--fg);color:var(--bg)}
-.contact .btn.p:hover{background:var(--acc);color:var(--on-acc)}
 .contact :focus-visible{outline-color:var(--acc-t)}
 footer{font-size:.88rem}
 
@@ -917,12 +916,13 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;box
 
 /* the owl and its letter */
 #sky{position:absolute;inset:0;z-index:5;overflow:clip;pointer-events:none}
-.owl{position:absolute;left:0;top:0;width:clamp(92px,11vw,150px);visibility:hidden;overflow:visible;fill:var(--bg);stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.owl{position:absolute;left:0;top:0;width:clamp(150px,18vw,270px);aspect-ratio:1.4;visibility:hidden;fill:var(--bg);stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.owl svg{display:block;width:62%;margin:auto;overflow:visible}.owl canvas{position:absolute;inset:0;width:100%;height:100%}.owl.real svg{display:none}
 .owl .ln{fill:none;stroke-width:1.1}.owl .eye{fill:var(--fg);stroke:none}
-.owl .seal,.letter .seal{fill:var(--acc);stroke:none}
+.owl .seal{fill:var(--acc);stroke:none}
 .owl .wing{transform-box:view-box;transform-origin:70px 38px}
 .owl.empty .mail{display:none}
-.letter{display:block;width:74px;margin:0 auto var(--s4);fill:var(--bg2);stroke:var(--fg);stroke-width:1.5;stroke-linejoin:round;rotate:-4deg}
+.letter{display:block;width:124px;height:auto;margin:0 auto var(--s4);filter:drop-shadow(3px 5px 5px rgb(50 25 8 / .4));rotate:-4deg}
 .letter.await{opacity:0}
 
 /* music button */
@@ -937,7 +937,7 @@ html:not(.js) #music{display:none}
 .mv{transform-box:view-box}
 @media (prefers-reduced-motion:no-preference){
   /* headings soak into the paper like wet ink */
-  .js .hd.in{animation:bleed 1.25s var(--ease) both}
+  .js .hd.in{animation:bleed 1.25s var(--ease) backwards}
   .sd #main section:not(.hero,.contact)::before{animation-name:corridor}
   /* a job is faded until the run reaches it, then its text is written in */
   .js .job .node>:not(.sr){transition:opacity .3s}
@@ -1080,3 +1080,42 @@ html:not(.js) #music{display:none}
 @keyframes ink-off{to{stroke-dashoffset:-1}}
 @keyframes name-off{to{opacity:0;filter:blur(5px)}}
 @keyframes tread{0%{opacity:0}4%{opacity:1}58%{opacity:.75}78%,100%{opacity:0}}
+/* ---------- 24. worn and hand made ----------
+   Nails and wax are small renders of our own models (img/nail.webp, img/seal.webp). The rest is drawn here: chipped
+   edges, a wet ring, ink blots, woodcut initials. #press (index.html) roughens big type as if printed by hand. */
+:root{--wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%23e4d2ab'/%3E%3Cdefs%3E%3Cg id='v'%3E%3Cpath d='M50 47C47 36 42 30 32.0 8.1L33.9 10.2 35.4 12.6 36.5 15.1 37.2 17.7 37.4 20.4 37.3 23.0 36.7 25.5 35.7 27.9 34.4 30.0 32.7 31.9 30.8 33.4 28.8 34.7 26.6 35.5 24.3 36.0 22.0 36.1 19.8 35.8 17.6 35.2 15.7 34.3 13.9 33.1 12.4 31.6 11.2 30.0 10.3 28.2 9.6 26.3 9.4 24.4 9.4 22.5 9.7 20.7 10.3 18.9 11.2 17.4 12.2 16.0 13.5 14.9 14.9 14.0 16.4 13.3 17.9 13.0 19.4 12.8 20.9 13.0 22.3 13.3 23.6 13.9 24.7 14.7 25.7 15.6 26.4 16.6 27.0 17.7 27.4 18.8 27.5 20.0 27.5 21.1 27.3 22.1 26.9 23.1 26.4 23.9 25.7 24.6 25.0 25.1 24.3 25.5 23.5 25.7 22.8 25.8 22.0 25.7 21.4 25.5 20.9 25.2 20.4 24.8 20.1 24.3 19.9 23.8 19.9 23.3 20.1 22.8' fill='none' stroke='%23241710' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M35.4 12.6Q39.0 15.0 42.6 12.6Q39.0 10.1 35.4 12.6ZM36.7 25.5Q37.4 30.0 41.9 31.0Q41.1 26.5 36.7 25.5ZM28.8 34.7Q26.2 38.0 28.4 41.6Q31.0 38.3 28.8 34.7ZM17.6 35.2Q13.8 35.6 12.8 39.4Q16.6 38.9 17.6 35.2ZM10.3 28.2Q7.7 26.0 4.7 27.6Q7.3 29.8 10.3 28.2ZM11.2 17.4Q11.5 14.7 9.1 13.5Q8.8 16.1 11.2 17.4ZM19.4 12.8Q21.3 11.9 21.2 9.7Q19.2 10.7 19.4 12.8Z' fill='%23241710'/%3E%3Ccircle cx='21' cy='22' r='2.3' fill='%23241710'/%3E%3Ccircle cx='46' cy='14' r='1.5' fill='%23241710'/%3E%3Ccircle cx='13' cy='46' r='1.5' fill='%23241710'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(-1 0 0 1 100 0)'/%3E%3Cuse href='%23v' transform='matrix(1 0 0 -1 0 100)'/%3E%3Cuse href='%23v' transform='matrix(-1 0 0 -1 100 100)'/%3E%3Cpath d='M2.6 3.1 97.2 2.5 97.5 97.3 2.9 97.6Z' fill='none' stroke='%23241710' stroke-width='1.3'/%3E%3C/svg%3E");--chip-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='1180'%3E%3Cpath d='M0 0L10.9 0L12.7 9L14.0 18L10.7 27L13.5 36L15.7 45L14.9 54L14.7 63L11.3 72L9.9 81L11.7 90L13.4 99L13.9 108L10.4 117L8.7 126L12.0 135L10.5 144L10.8 153L9.0 162L10.4 171L13.0 180L11.9 189L9.6 198L8.5 207L5.7 216L5.3 225L8.0 234L7.2 243L8.9 252L12.1 261L20.3 270L22.5 279L18.1 288L23.0 297L23.0 306L23.0 315L20.7 324L21.2 333L21.5 342L22.5 351L20.8 360L20.3 369L18.2 378L17.6 387L15.7 396L12.5 405L13.5 414L11.1 423L18.3 432L15.8 441L17.2 450L16.0 459L18.0 468L23.0 477L23.0 486L22.4 495L18.6 504L15.5 513L13.7 522L16.4 531L18.7 540L17.7 549L16.8 558L15.5 567L14.2 576L16.7 585L16.0 594L12.8 603L14.4 612L13.1 621L14.6 630L15.1 639L13.8 648L12.1 657L13.6 666L12.1 675L12.9 684L9.6 693L8.2 702L8.3 711L9.6 720L8.8 729L10.5 738L9.7 747L12.1 756L14.9 765L14.6 774L12.1 783L14.7 792L15.4 801L16.3 810L17.4 819L17.7 828L17.6 837L17.7 846L14.0 855L13.2 864L11.2 873L12.0 882L15.4 891L12.6 900L10.4 909L7.6 918L7.3 927L8.3 936L11.1 945L14.7 954L11.8 963L11.0 972L14.1 981L12.8 990L15.4 999L14.4 1008L14.8 1017L12.2 1026L12.4 1035L15.1 1044L13.7 1053L10.3 1062L10.8 1071L8.6 1080L11.3 1089L10.8 1098L9.6 1107L9.0 1116L11.8 1125L10.2 1134L10.3 1143L9.3 1152L9.4 1161L9.5 1170L10 1180H0Z'/%3E%3C/svg%3E");--chip-r:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='1180'%3E%3Cpath d='M0 0L9.8 0L12.6 9L12.5 18L10.3 27L11.2 36L8.7 45L6.4 54L8.2 63L18.4 72L18.2 81L14.3 90L11.2 99L9.6 108L14.5 117L14.2 126L13.8 135L13.2 144L16.0 153L17.6 162L15.6 171L13.8 180L15.1 189L16.7 198L18.9 207L14.8 216L16.9 225L19.2 234L15.6 243L16.7 252L13.5 261L16.1 270L13.1 279L10.4 288L12.3 297L12.5 306L10.4 315L8.2 324L6.1 333L4.9 342L8.6 351L7.7 360L6.3 369L9.0 378L6.8 387L5.5 396L7.9 405L7.0 414L4.9 423L4.1 432L4.1 441L7.8 450L8.6 459L6.9 468L10.0 477L8.5 486L10.3 495L8.5 504L11.2 513L10.7 522L7.9 531L6.6 540L5.6 549L6.9 558L5.4 567L3.4 576L4.6 585L6.1 594L9.3 603L6.5 612L6.7 621L5.2 630L6.4 639L6.1 648L9.6 657L11.0 666L8.8 675L15.1 684L17.5 693L22.4 702L19.9 711L16.2 720L17.0 729L17.8 738L18.8 747L16.9 756L18.7 765L17.3 774L18.8 783L18.6 792L18.2 801L14.7 810L17.4 819L18.0 828L18.6 837L17.3 846L14.0 855L10.7 864L10.6 873L11.9 882L12.5 891L10.8 900L16.5 909L13.8 918L14.5 927L16.5 936L16.8 945L15.7 954L17.7 963L16.2 972L14.4 981L14.0 990L15.8 999L18.0 1008L15.1 1017L13.2 1026L12.4 1035L12.2 1044L14.2 1053L13.5 1062L10.3 1071L7.5 1080L8.4 1089L10.5 1098L14.3 1107L18.7 1116L15.0 1125L14.2 1134L14.7 1143L17.1 1152L14.5 1161L12.1 1170L10 1180H0Z'/%3E%3C/svg%3E");--ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Cfilter id='f' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3' seed='8'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='16'/%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .03' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 0 0 0 -1.9'/%3E%3CfeComposite in='SourceGraphic' operator='in'/%3E%3C/filter%3E%3Cg filter='url(%23g)'%3E%3Cg filter='url(%23f)' fill='none' stroke='%235a300e'%3E%3Ccircle cx='150' cy='150' r='112' stroke-width='7' opacity='.5'/%3E%3Ccircle cx='150' cy='150' r='106' stroke-width='2' opacity='.6'/%3E%3Ccircle cx='150' cy='150' r='100' stroke-width='16' opacity='.14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");--blot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9'/%3E%3C/filter%3E%3Cg filter='url(%23f)' fill='%2324140a'%3E%3Ccircle cx='100' cy='100' r='24'/%3E%3Cellipse cx='104' cy='145' rx='1.3' ry='1.0' transform='rotate(85 104 145)'/%3E%3Cellipse cx='136' cy='116' rx='2.5' ry='1.9' transform='rotate(24 136 116)'/%3E%3Cellipse cx='133' cy='81' rx='2.2' ry='1.7' transform='rotate(330 133 81)'/%3E%3Cellipse cx='36' cy='85' rx='1.0' ry='0.8' transform='rotate(193 36 85)'/%3E%3Cellipse cx='118' cy='134' rx='4.3' ry='3.3' transform='rotate(62 118 134)'/%3E%3Cellipse cx='117' cy='69' rx='4.7' ry='3.6' transform='rotate(298 117 69)'/%3E%3Cellipse cx='110' cy='70' rx='5.0' ry='3.9' transform='rotate(288 110 70)'/%3E%3Cellipse cx='95' cy='55' rx='2.7' ry='2.0' transform='rotate(263 95 55)'/%3E%3Cellipse cx='140' cy='63' rx='1.3' ry='1.0' transform='rotate(317 140 63)'/%3E%3Cellipse cx='58' cy='98' rx='1.6' ry='1.2' transform='rotate(182 58 98)'/%3E%3Cellipse cx='26' cy='113' rx='1.0' ry='0.8' transform='rotate(170 26 113)'/%3E%3Cellipse cx='46' cy='83' rx='1.0' ry='0.8' transform='rotate(197 46 83)'/%3E%3Cellipse cx='161' cy='61' rx='1.0' ry='0.8' transform='rotate(327 161 61)'/%3E%3Cellipse cx='52' cy='98' rx='1.5' ry='1.2' transform='rotate(183 52 98)'/%3E%3Cellipse cx='69' cy='78' rx='2.4' ry='1.9' transform='rotate(215 69 78)'/%3E%3Cellipse cx='112' cy='72' rx='2.6' ry='2.0' transform='rotate(292 112 72)'/%3E%3Cellipse cx='137' cy='111' rx='3.0' ry='2.3' transform='rotate(17 137 111)'/%3E%3Cellipse cx='62' cy='107' rx='2.4' ry='1.8' transform='rotate(170 62 107)'/%3E%3Cellipse cx='133' cy='99' rx='2.9' ry='2.2' transform='rotate(359 133 99)'/%3E%3Cellipse cx='67' cy='64' rx='1.2' ry='0.9' transform='rotate(228 67 64)'/%3E%3Cellipse cx='85' cy='119' rx='7.5' ry='5.8' transform='rotate(128 85 119)'/%3E%3Cellipse cx='139' cy='73' rx='1.0' ry='0.8' transform='rotate(325 139 73)'/%3E%3Cellipse cx='128' cy='111' rx='5.6' ry='4.3' transform='rotate(22 128 111)'/%3E%3Cellipse cx='105' cy='168' rx='1.0' ry='0.8' transform='rotate(85 105 168)'/%3E%3Cellipse cx='114' cy='128' rx='5.5' ry='4.2' transform='rotate(64 114 128)'/%3E%3Cellipse cx='121' cy='84' rx='9.4' ry='7.2' transform='rotate(322 121 84)'/%3E%3C/g%3E%3C/svg%3E");--table:#0b0705;--stain:.5}
+[data-theme="light"]{--wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect width='100' height='100' fill='%232a190d'/%3E%3Cdefs%3E%3Cg id='v'%3E%3Cpath d='M50 47C47 36 42 30 32.0 8.1L33.9 10.2 35.4 12.6 36.5 15.1 37.2 17.7 37.4 20.4 37.3 23.0 36.7 25.5 35.7 27.9 34.4 30.0 32.7 31.9 30.8 33.4 28.8 34.7 26.6 35.5 24.3 36.0 22.0 36.1 19.8 35.8 17.6 35.2 15.7 34.3 13.9 33.1 12.4 31.6 11.2 30.0 10.3 28.2 9.6 26.3 9.4 24.4 9.4 22.5 9.7 20.7 10.3 18.9 11.2 17.4 12.2 16.0 13.5 14.9 14.9 14.0 16.4 13.3 17.9 13.0 19.4 12.8 20.9 13.0 22.3 13.3 23.6 13.9 24.7 14.7 25.7 15.6 26.4 16.6 27.0 17.7 27.4 18.8 27.5 20.0 27.5 21.1 27.3 22.1 26.9 23.1 26.4 23.9 25.7 24.6 25.0 25.1 24.3 25.5 23.5 25.7 22.8 25.8 22.0 25.7 21.4 25.5 20.9 25.2 20.4 24.8 20.1 24.3 19.9 23.8 19.9 23.3 20.1 22.8' fill='none' stroke='%23cdb283' stroke-width='1.7' stroke-linecap='round'/%3E%3Cpath d='M35.4 12.6Q39.0 15.0 42.6 12.6Q39.0 10.1 35.4 12.6ZM36.7 25.5Q37.4 30.0 41.9 31.0Q41.1 26.5 36.7 25.5ZM28.8 34.7Q26.2 38.0 28.4 41.6Q31.0 38.3 28.8 34.7ZM17.6 35.2Q13.8 35.6 12.8 39.4Q16.6 38.9 17.6 35.2ZM10.3 28.2Q7.7 26.0 4.7 27.6Q7.3 29.8 10.3 28.2ZM11.2 17.4Q11.5 14.7 9.1 13.5Q8.8 16.1 11.2 17.4ZM19.4 12.8Q21.3 11.9 21.2 9.7Q19.2 10.7 19.4 12.8Z' fill='%23cdb283'/%3E%3Ccircle cx='21' cy='22' r='2.3' fill='%23cdb283'/%3E%3Ccircle cx='46' cy='14' r='1.5' fill='%23cdb283'/%3E%3Ccircle cx='13' cy='46' r='1.5' fill='%23cdb283'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23v'/%3E%3Cuse href='%23v' transform='matrix(-1 0 0 1 100 0)'/%3E%3Cuse href='%23v' transform='matrix(1 0 0 -1 0 100)'/%3E%3Cuse href='%23v' transform='matrix(-1 0 0 -1 100 100)'/%3E%3Cpath d='M2.6 3.1 97.2 2.5 97.5 97.3 2.9 97.6Z' fill='none' stroke='%23cdb283' stroke-width='1.3'/%3E%3C/svg%3E");--table:#1c1008;--stain:1}
+.worn{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.worn::before,.worn::after{content:"";position:absolute;inset:0 auto 0 0;width:30px;background:linear-gradient(90deg,var(--table) 20%,color-mix(in srgb,var(--table) 78%,#6b3c17));-webkit-mask:var(--chip-l) 0 0/30px 1180px repeat-y;mask:var(--chip-l) 0 0/30px 1180px repeat-y}
+.worn::after{inset:0 0 0 auto;scale:-1 1;-webkit-mask-image:var(--chip-r);mask-image:var(--chip-r)}
+.worn i{position:absolute;aspect-ratio:1;background:var(--ring) center/contain no-repeat;opacity:calc(var(--stain)*.62)}
+.worn .blot{background-image:var(--blot);opacity:calc(var(--stain)*.5)}
+@media (max-width:1240px){.worn::before,.worn::after{width:14px;-webkit-mask-size:15px 590px;mask-size:15px 590px}}
+
+/* big type comes off a hand press. Safari draws filtered text soft, so it keeps clean edges there */
+@supports not (font:-apple-system-body){:is(h2,.w-h,.h-say){filter:url(#press)}:is(.stats b,.log-head h3,.tile h3),#main section:not(.hero,.contact)::before,.rail::before,.rail::after{filter:url(#press-s)}}
+.rail{position:relative;border-color:transparent}
+.rail::before,.rail::after{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:var(--fg)}
+.rail::after{top:auto;bottom:-1px;height:1.5px}
+.band-bg i::before,.band-bg i::after{content:"";position:absolute;inset:0 auto 0 0;width:19px;background:var(--table)}
+.band-bg i::after{inset:0 0 0 auto}
+@media (max-width:1240px){.band-bg i::before,.band-bg i::after{width:9px}}
+
+/* woodcut initials */
+.about>p:not(.sh)::first-letter,.front .lead::first-letter{float:left;margin:.1em .16em 0 0;padding:.2em .17em .06em;font:400 3.5em/.74 "IM Fell English",Georgia,serif;letter-spacing:0;color:var(--bg);background:var(--wood) center/100% 100%;text-shadow:0 0 .05em var(--fg),0 0 .05em var(--fg),0 0 .09em var(--fg),.02em .02em 0 var(--fg)}
+.front .lead::first-letter{margin:.06em .13em 0 0;font-size:2.62em}
+
+/* the poster is a sheet of its own, nailed to the page; it stays old paper at night */
+.front>.me{--bg:#dcc596;--bg2:#cdb283;--fg:#2a190d;--mut:#573d25;--bd:#a98a5c;--acc:#85190f;--acc-t:#85190f;--on-acc:#f6e8cb;isolation:isolate;position:relative;padding:30px 22px 12px;color:var(--fg);rotate:.7deg}
+.front>.me::before{content:"";position:absolute;inset:0;z-index:-1;width:auto;border:0;border-radius:3px 7px 4px 9px/8px 3px 9px 4px;background:linear-gradient(200deg,rgb(74 40 12 / .34),transparent 14% 80%,rgb(74 40 12 / .42)),radial-gradient(120% 90% at 50% 45%,transparent 62%,rgb(74 40 12 / .42)),url(../img/paper.webp) 30% 20%/620px,var(--bg);box-shadow:0 1px 0 rgb(255 240 205 / .5) inset,2px 3px 4px rgb(20 10 4 / .4),8px 18px 30px -4px rgb(20 10 4 / .5)}
+.front>.me::after{content:"";position:absolute;inset:7px 8px;z-index:3;pointer-events:none;background:url(../img/nail.webp) 0 0/19px no-repeat,url(../img/nail.webp) 100% 2px/18px no-repeat,url(../img/nail.webp) 2px 100%/18px no-repeat,url(../img/nail.webp) 100% 100%/19px no-repeat;filter:drop-shadow(2px 3px 1.5px rgb(15 7 2 / .6))}
+@media (min-width:1000px){.front>.me{margin-inline:-14px -18px}}
+
+/* the main action: a strip of paper under a wax seal, which gives a little when it is pressed */
+.btn.p{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:4px 0;padding:10px 26px 10px 84px;background:none;color:#2a190d;font-size:1.06rem;text-decoration:none}
+.btn.p::before{content:"";position:absolute;left:0;top:50%;width:70px;height:70px;translate:0 -50%;background:url(../img/seal.webp) center/contain no-repeat;filter:drop-shadow(1px 3px 2px rgb(20 8 4 / .55));transition:scale .18s var(--ease),rotate .35s var(--ease)}
+.btn.p::after{content:"";position:absolute;inset:3px 0 3px 26px;z-index:-1;border:1px solid rgb(90 54 22 / .55);border-radius:3px 9px 4px 7px/9px 3px 8px 4px;background:linear-gradient(90deg,rgb(74 40 12 / .5),transparent 34% 86%,rgb(74 40 12 / .3)),url(../img/paper.webp) 60% 40%/380px,#e0ca9d;box-shadow:0 3px 9px rgb(15 7 2 / .4);transition:filter .25s}
+.btn.p:hover{background:none;color:#85190f;text-decoration:underline;text-decoration-thickness:1px}
+.btn.p:hover::before{scale:.95;rotate:-5deg}
+.btn.p:active::before{scale:.88}
+@media (max-width:480px){.btn.p{padding:10px 18px 10px 78px;white-space:nowrap}}

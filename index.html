@@ -18,9 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/unifraktur-cook-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=26">
-<link rel="stylesheet" href="css/scenes.css?v=3">
+<link rel="preload" href="fonts/im-fell-english.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=28">
+<link rel="stylesheet" href="css/scenes.css?v=8">
 <script>document.documentElement.classList.add('js','intro','over','plate');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}(function(c){if(location.hash||(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward')return;c.remove('intro');c.add('map-in','shut');setTimeout(function(){if(!c.contains('ready')){c.remove('map-in','shut');c.add('intro')}},8000)})(document.documentElement.classList)</script>
 </head>
 <body>
@@ -63,6 +63,7 @@
 </section>
 
 <div class="page">
+<div class="worn" aria-hidden="true"><i style="top:39rem;left:61%;width:210px"></i><i class="blot" style="top:22rem;left:3%;width:84px"></i><i class="blot" style="top:calc(100% - 46rem);right:4%;width:110px"></i><i style="top:calc(100% - 60rem);left:2%;width:240px"></i></div>
 <div class="wrap">
 
 <section class="hero front" id="front" aria-label="Front page">
@@ -396,7 +397,7 @@
     <canvas class="nt-sky" aria-hidden="true"></canvas>
     <canvas class="nt-land" aria-hidden="true"></canvas>
   <div class="night-tx">
-  <svg class="letter" viewBox="0 0 74 48" aria-hidden="true"><path d="M2 2H72V46H2Z"/><path fill="none" d="M2 46 28 24M72 46 46 24M2 2 37 30 72 2"/><circle class="seal" cx="37" cy="29" r="6.500"/></svg>
+  <img class="letter" src="img/letter.webp" width="420" height="294" alt="" loading="lazy" decoding="async">
   <p class="sh">contact</p>
   <h2 id="contact-h">Send an owl</h2>
   <p>Open to new opportunities. Press <kbd>R</kbd> to download my résumé.</p>
@@ -409,7 +410,7 @@
 
 </main>
 
-<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false"><defs><path id="i-print" d="M.6-11.4C3.6-11.6 5-8.4 4.6-5 4.3-2.4 3.4-.6 3.2 1.6L-2.4 2C-2.6-.6-3.6-2.6-3.7-5.4-3.8-8.8-2-11.2.6-11.4ZM-2.2 4.2 3 3.8C3.6 7.4 3.4 11.2.6 11.4-2.2 11.6-2.8 7.8-2.2 4.2Z"/></defs><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94"/></symbol></svg>
+<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="press" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045 .06" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".3" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 -1.1"/><feComposite in="d" operator="in"/></filter><filter id="press-s" x="-2%" y="-60%" width="104%" height="220%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".05 .07" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter><path id="i-print" d="M.6-11.4C3.6-11.6 5-8.4 4.6-5 4.3-2.4 3.4-.6 3.2 1.6L-2.4 2C-2.6-.6-3.6-2.6-3.7-5.4-3.8-8.8-2-11.2.6-11.4ZM-2.2 4.2 3 3.8C3.6 7.4 3.4 11.2.6 11.4-2.2 11.6-2.8 7.8-2.2 4.2Z"/></defs><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.31 8 5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16 3.95 6.06M14.31 16H2.83m13.79-4-5.74 9.94"/></symbol></svg>
 <main class="beyond" id="beyond" aria-labelledby="beyond-h" hidden>
 <div class="wrap">
 
@@ -500,11 +501,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/main.js?v=6" defer></script>
 <script src="js/fx.js?v=9" defer></script>
-<script src="js/map.js?v=5" defer></script>
+<script src="js/map.js?v=7" defer></script>
 <script src="js/music.js?v=3" defer></script>
 <script src="js/wand.js?v=3" defer></script>
 <script src="js/console.js?v=7" defer></script>
 <script src="js/peek.js?v=5" defer></script>
-<script src="js/scenes/main.js?v=4" type="module"></script>
+<script src="js/scenes/main.js?v=8" type="module"></script>
 </body>
 </html>

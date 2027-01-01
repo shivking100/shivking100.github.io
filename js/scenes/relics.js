@@ -1,7 +1,7 @@
 // The wizard's things, modelled from simple turned and bent shapes and made of the materials in matter.js.
 // All designs are original. Each entry builds once and returns { geo, mats, draw(t, s, W), fit, yaw, pitch, spin, base }.
 import { Geo, curve, rng, mix, clamp, ease, unit, add, sub, at, M, I, T, S, RX, RY, RZ, TAU } from './engine.js?v=4';
-import { of } from './matter.js?v=4';
+import { of } from './matter.js?v=5';
 
 const PI = Math.PI;
 const wood = (tint, size = .5, o) => of('turned', tint, { rough: .46, size, bump: .8, ...o });

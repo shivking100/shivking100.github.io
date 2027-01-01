@@ -1,6 +1,7 @@
 // The moving staircases: one landing and door per job, flights that swing into place, a small wizard who climbs.
 import { Geo, curve, rng, mix, clamp, ease, at, M, I, T, S, RX, RY, RZ, TAU } from './engine.js?v=4';
-import { of } from './matter.js?v=4';
+import { of } from './matter.js?v=5';
+import { SIZE } from './portrait.js?v=7';
 
 const PI = Math.PI, N = 5, RISE = 1.22, LAND = 2.7, RUN = 5 - LAND, STEPS = 8;
 const STONE = 0, TRIM = 1, DOOR = 2, LIGHT = 3, RUG = 4, RAIL = 5, FRAME = 6, DARK = 7, ROBE = 8, SKIN = 9, HAT = 10, BEARD = 11, STAFF = 12, WALL = 13, SITTER = 14, BOSS = 15, HAIR = 16;
@@ -92,6 +93,9 @@ const model = () => {
   });
   g.put(M(T(0, -.66, 0), S(1, 1, .3))).lathe(curve([[.5, 0], [.46, .26], [.28, .42], [.1, .5]], 4), { seg: 18, mat: ROBE });
   const bust = g.put(I).part();
+  // what the headmaster's portrait (portrait.js) hangs on: it throws the shadow, the picture is laid over it
+  g.slab(SIZE[0] - .1, SIZE[1] - .1, .3, DARK, { edge: .03 });
+  const board = g.part();
   // the wizard
   g.put(I, (p) => { const a = Math.atan2(p[0], p[2]), k = 1 + .09 * Math.sin(a * 7 + Math.sin(a * 2) * 1.4) * clamp((.8 - p[1]) * 1.3); return [p[0] * k, p[1], p[2] * k]; });
   g.lathe(curve([[.36, .0], [.33, .14], [.24, .46], [.185, .74], [.12, .88], [.06, .92]], 6), { seg: 56, mat: ROBE }).put(I);
@@ -101,18 +105,25 @@ const model = () => {
   g.put(M(T(.06, .92, 0), S(1, 1, .9))).lathe(curve([[.01, -.42], [.09, -.2], [.13, .02]], 4), { seg: 12, mat: BEARD });
   g.put(M(T(-.01, 1.07, 0), RZ(.12))).lathe([[.28, 0], [.29, .025], [.15, .05], [.11, .22], [.05, .4], [.005, .58]], { seg: 18, mat: HAT });
   const wizard = g.put(I).part();
-  return { geo: g, landing, leaf, stairs, wall, shaft, frame, heads, bust, wizard };
+  return { geo: g, landing, leaf, stairs, wall, shaft, frame, heads, bust, board, wizard };
 };
 
 const BACK = -3.3;
+// Where the headmaster hangs: under the last landing, or on phones beside the last door, where the view starts
+export const spot = (slim) => (slim ? { x: 8.22, y: 7.3, z: BACK + .75, k: .4 } : { x: 10, y: .02, z: BACK + .3, k: .9 });
 export const scene = (upload) => {
   const c = model(), vao = upload(c.geo), D = 30, r = rng(8);
-  const portraits = [[-11.1, 4.3], [-9.2, 5.9], [-5.7, 6.7], [-4.1, 5.2], [-.9, 6.9], [4.3, -.9], [6.3, .7], [10.9, 1.5]].map(([x, y], i) => ({ x, y, z: BACK + .04, k: 1.05 + r() * .35, a: (r() - .5) * .12, h: i % 3 }));
+  const portraits = [[-11.1, 4.3], [-9.2, 5.9], [-5.7, 6.7], [-4.1, 5.2], [-.9, 6.9]].map(([x, y], i) => ({ x, y, z: BACK + .04, k: 1.05 + r() * .35, a: (r() - .5) * .12, h: i % 3 }));
   // pitch: pixels between two landings; focus: landing (may be a fraction) to centre on phones, or null
-  const camera = (w, h, { pitch, focus = null, base = 0, dx = 0, dy = 0 }) => {
+  const camera = (w, h, { pitch, focus = null, base = 0, dx = 0, dy = 0, lean = null }) => {
     const f = pitch * D / 5, ex = dx, ey = 4.4 + dy, X0 = focus === null ? 0 : X(focus), Y0 = focus === null ? 0 : Y(focus) - .2;
-    const cx = w / 2 - f * (X0 - ex) / D, cy = base - f * (Y0 - ey) / D, n = 1, far = 80;
-    return { f, cx, cy, eye: [ex, ey, D], far, V: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ex, -ey, -D, 1], P: [2 * f / w, 0, 0, 0, 0, 2 * f / h, 0, 0, 1 - 2 * cx / w, 1 - 2 * cy / h, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0] };
+    let f1 = f, cx = w / 2 - f * (X0 - ex) / D, cy = base - f * (Y0 - ey) / D;
+    const n = 1, far = 80;
+    if (lean) { // closer to one point: lean.at ends up at lean.to (pixels from the lower left), lean.big times its size
+      const { at: [x, y, z], to, big, e } = lean, q = 1 / (D - z), a = mix(cx + f * (x - ex) * q, to[0], e), b = mix(cy + f * (y - ey) * q, to[1], e);
+      f1 = f * big ** e; cx = a - f1 * (x - ex) * q; cy = b - f1 * (y - ey) * q;
+    }
+    return { f: f1, cx, cy, eye: [ex, ey, D], far, V: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -ex, -ey, -D, 1], P: [2 * f1 / w, 0, 0, 0, 0, 2 * f1 / h, 0, 0, 1 - 2 * cx / w, 1 - 2 * cy / h, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0] };
   };
   // Where the wizard stands for a position along the climb: whole numbers are landings
   const path = (p) => {
@@ -127,6 +138,8 @@ export const scene = (upload) => {
       const P = M(T(p.x, p.y, p.z), RZ(p.a + Math.sin(t * .5 + i) * .012), S(p.k)), look = clamp(Math.atan2(who[0] - p.x, 6), -1.1, 1.1);
       out.push({ part: c.frame, W: P }, { part: c.bust, W: P }, { part: c.heads[p.h], W: M(P, T(0, 0, .04), RY(look), RZ(Math.sin(t * .8 + i * 2) * .05)) });
     });
+    const a = spot(s.slim);
+    out.push({ part: c.board, W: M(T(a.x, a.y, a.z), S(a.k), T(0, 0, -.16)) });
     out.push({ part: c.wall, W: T(0, 4, BACK), ghost: 1 });
     for (let i = 0; i <= N; i++) out.push({ part: c.shaft, W: T(X(i) - 2.5, 0, BACK + .1) });
     for (let i = 0; i < N; i++) {
